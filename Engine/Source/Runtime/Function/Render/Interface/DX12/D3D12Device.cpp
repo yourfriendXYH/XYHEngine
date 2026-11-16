@@ -31,6 +31,7 @@ D3D12ContextCommon* D3D12Device::ObtainContext(ED3D12QueueType queueType)
         case XYH::ED3D12QueueType::Copy:
             break;
         case XYH::ED3D12QueueType::Async:
+            context = D3D12RHI::GetD3DRHI()->CreateCommandContext(this, queueType, false);
             break;
         default:
             break;
@@ -38,6 +39,11 @@ D3D12ContextCommon* D3D12Device::ObtainContext(ED3D12QueueType queueType)
     }
 
     return nullptr;
+}
+
+void D3D12Device::SetupAfterDeviceCreation()
+{
+    m_immediateCommandContext = D3D12RHI::GetD3DRHI()->CreateCommandContext(this, ED3D12QueueType::Direct, true);
 }
 
 NAMESPACE_XYH_END

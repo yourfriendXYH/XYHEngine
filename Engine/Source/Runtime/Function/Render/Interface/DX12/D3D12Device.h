@@ -19,7 +19,7 @@ class D3D12Queue final
 public:
 	struct
 	{
-		std::stack<D3D12ContextCommon*> contexts;
+		std::stack<D3D12ContextCommon*> contexts;	// 非默认
 
 		
 	}m_objectPool;
@@ -48,7 +48,11 @@ public:
 	D3D12Queue& GetQueue(ED3D12QueueType QueueType) { return m_queues[(uint32_t)QueueType]; }
 	std::array<D3D12Queue, (uint32_t)ED3D12QueueType::Count> GetQueues() { return m_queues; }
 
+	void SetupAfterDeviceCreation();
+
 private:
+	D3D12CommandContext* m_immediateCommandContext = nullptr;	// 即时命令上下文（默认上下文）
+
 	std::array<D3D12Queue, (uint32_t)ED3D12QueueType::Count> m_queues;
 };
 

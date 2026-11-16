@@ -6,6 +6,7 @@
 NAMESPACE_XYH_BEGIN
 
 class D3D12Device;
+class D3D12ConstantBuffer;
 
 class D3D12ContextCommon
 {
@@ -36,6 +37,9 @@ public:
 	D3D12CommandContext(class D3D12Device* inParentDevice, ED3D12QueueType queueType, bool bIsDefaultContext);
 	virtual ~D3D12CommandContext();
 
+public:
+
+	std::array<D3D12ConstantBuffer, 1> m_stageConstantBuffers;
 
 };
 

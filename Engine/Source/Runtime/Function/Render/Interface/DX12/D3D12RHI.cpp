@@ -83,6 +83,9 @@ void D3D12RHI::Initialize(ST_RHIInitInfo initInfo)
 
 	CreateDevice();		// 获取adapter 和 创建设备
 
+	m_chosenAdapter = std::make_shared<D3D12Adapter>();
+	m_chosenAdapter->CreateRootDevice();
+
 	CreateCommandQueue();	// 创建命令队列
 
 	CreateSwapChain();	// 创建交换链
@@ -93,7 +96,7 @@ void D3D12RHI::Initialize(ST_RHIInitInfo initInfo)
 	clearValue.DepthStencil.Stencil = 0;
 	D3D12Util::CreateResource(
 		m_pDepthStencilRenderTarget,
-		m_pDevice,
+		m_chosenAdapter->GetD3DDevice(),
 		D3D12_HEAP_TYPE_DEFAULT,
 		D3D12_RESOURCE_DIMENSION_TEXTURE2D,
 		(UINT)m_viewport.m_width,
@@ -109,14 +112,14 @@ void D3D12RHI::Initialize(ST_RHIInitInfo initInfo)
 	D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDescRTV{};
 	descriptorHeapDescRTV.NumDescriptors = s_maxFramesInFlight;
 	descriptorHeapDescRTV.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
-	m_pDevice->CreateDescriptorHeap(&descriptorHeapDescRTV, IID_PPV_ARGS(&m_pRTVHeap));
-	m_rtvDescriptorSize = m_pDevice->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
+	m_chosenAdapter->GetD3DDevice()->CreateDescriptorHeap(&descriptorHeapDescRTV, IID_PPV_ARGS(&m_pRTVHeap));
+	m_rtvDescriptorSize = m_chosenAdapter->GetD3DDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV);
 
 	D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDescDSV{};
 	descriptorHeapDescDSV.NumDescriptors = 1;
 	descriptorHeapDescDSV.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
-	m_pDevice->CreateDescriptorHeap(&descriptorHeapDescDSV, IID_PPV_ARGS(&m_pDSVHeap));
-	m_dsvDescriptorSize = m_pDevice->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
+	m_chosenAdapter->GetD3DDevice()->CreateDescriptorHeap(&descriptorHeapDescDSV, IID_PPV_ARGS(&m_pDSVHeap));
+	m_dsvDescriptorSize = m_chosenAdapter->GetD3DDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_DSV);
 
 	D3D12_CPU_DESCRIPTOR_HANDLE rtvHeapStart = m_pRTVHeap->GetCPUDescriptorHandleForHeapStart();
 	for (size_t i = 0; i < s_maxFramesInFlight; i++)
@@ -158,7 +161,7 @@ void D3D12RHI::CreateSwapChain()
 	desc.Windowed = true;
 	desc.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
 	IDXGISwapChain* pSwapChain = nullptr;
-	HRESULT hResult = m_dxgiFactory->CreateSwapChain(m_pCommandQueue, &desc, &pSwapChain);
+	HRESULT hResult = m_chosenAdapter->GetDXGIFactory4()->CreateSwapChain(m_pCommandQueue, &desc, &pSwapChain);
 	m_pSwapChain = static_cast<IDXGISwapChain3*>(pSwapChain);
 	if (FAILED(hResult) || nullptr == m_pSwapChain)
 	{
@@ -486,7 +489,7 @@ void D3D12RHI::CreateDevice()
 void D3D12RHI::CreateCommandQueue()
 {
 	D3D12_COMMAND_QUEUE_DESC desc{};
-	HRESULT hResult = m_pDevice->CreateCommandQueue(&desc, IID_PPV_ARGS(&m_pCommandQueue));
+	HRESULT hResult = m_chosenAdapter->GetD3DDevice()->CreateCommandQueue(&desc, IID_PPV_ARGS(&m_pCommandQueue));
 	if (FAILED(hResult))
 	{
 		LOG_ERROR("create command queue failed!");

@@ -2,6 +2,8 @@
 #include <Common.h>
 #include <d3d12.h>
 #include <array>
+#include <memory>
+#include <dxgi1_4.h>
 
 NAMESPACE_XYH_BEGIN
 
@@ -14,12 +16,21 @@ public:
 	virtual ~D3D12Adapter();
 
 	ID3D12Device* GetD3DDevice() const { return m_rootDevice; }
+	IDXGIFactory4* GetDXGIFactory4() const { return m_dxgiFactory; }
+
+	void CreateDXGIFactory();
+	static void CreateDXGIFactory4(IDXGIFactory4*& dxgiFactory4);
+	HRESULT EnumAdapters(IDXGIAdapter1** TempAdapter) const;
+
+	void CreateRootDevice();
+
+	void InitializeDevices();
 
 protected:
 	UINT m_dxgiFactoryFlag = 0u;
 	IDXGIFactory4* m_dxgiFactory = nullptr;	// DXGI
 
-	IDXGIAdapter1* m_pAdapter = nullptr;	// 显卡接口
+	IDXGIAdapter1* m_dxgiAdapter = nullptr;	// 显卡接口
 
 	ID3D12Device* m_rootDevice = nullptr;
 	
