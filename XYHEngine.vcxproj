@@ -38,6 +38,7 @@
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\DX12\D3D12Adapter.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\DX12\D3D12Allocation.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\DX12\D3D12CommandContext.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\DX12\D3D12ConstantBuffer.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\DX12\D3D12Device.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\DX12\D3D12Resources.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\DX12\D3D12RHI.cpp" />
@@ -120,6 +121,7 @@
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\DX12\D3D12Adapter.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\DX12\D3D12Allocation.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\DX12\D3D12CommandContext.h" />
+    <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\DX12\D3D12ConstantBuffer.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\DX12\D3D12Device.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\DX12\D3D12Queue.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\DX12\D3D12Resources.h" />
