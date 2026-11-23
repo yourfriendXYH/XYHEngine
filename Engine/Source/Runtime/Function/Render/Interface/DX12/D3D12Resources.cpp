@@ -1,5 +1,8 @@
 #include "D3D12Resources.h"
 #include <Runtime/Core/Misc/EnumClassFlags.h>
+#include <d3dx12_core.h>
+#include "D3D12Device.h"
+#include "D3D12Util.h"
 
 NAMESPACE_XYH_BEGIN
 
@@ -21,6 +24,95 @@ NAMESPACE_XYH_BEGIN
 {
     int32_t CurrentGcd = GreatestCommonDivisor(a, b);
     return CurrentGcd == 0 ? 0 : (a / CurrentGcd) * b;
+}
+
+
+D3D12Heap::D3D12Heap(D3D12Device* parent, RHIGPUMask visibleNodes, HeapId inTraceParentHeapId)
+	: D3D12DeviceChild(parent)
+	, D3D12MultiNodeGPUObject(parent->GetGPUMask(), visibleNodes)
+	, m_traceParentHeapId(inTraceParentHeapId)
+{
+}
+
+D3D12Heap::~D3D12Heap()
+{
+	delete m_heap;
+	m_heap = nullptr;
+}
+
+void D3D12Heap::SetHeap(ID3D12Heap* heapIn, const char* const inName, bool bTrack, bool bForceGetGPUAddress)
+{
+	m_heap = heapIn;
+	m_bTrack = bTrack;
+	m_heapName = inName;
+	m_heapDesc = m_heap->GetDesc();
+
+	SetD3D12ObjectName(heapIn, inName);
+
+//#if ENABLE_RESIDENCY_MANAGEMENT
+//	const bool bMultiGPUEnabled = (GNumExplicitGPUsForRendering > 1);
+//	bRequiresResidencyTracking = !bMultiGPUEnabled || IsGPUOnly(HeapDesc.Properties.Type, &HeapDesc.Properties);
+//#endif // ENABLE_RESIDENCY_MANAGEMENT
+
+	// 在堆上创建一个放置型（placed）缓冲区资源，用来提取 GPU 虚拟地址——如果我们正在跟踪所有分配的话。
+	D3D12Adapter* adapter = GetParentDevice()->GetParentAdapter();
+	if ((bForceGetGPUAddress || adapter->IsTrackingAllAllocations())
+		&& !(m_heapDesc.Flags & D3D12_HEAP_FLAG_DENY_BUFFERS)
+		&& m_heapDesc.Properties.Type == D3D12_HEAP_TYPE_DEFAULT)
+	{
+		uint64_t heapSize = m_heapDesc.SizeInBytes;
+		ID3D12Resource* tempResource;
+		const D3D12_RESOURCE_DESC BufDesc = CD3DX12_RESOURCE_DESC::Buffer(heapSize, D3D12_RESOURCE_FLAG_NONE);
+		adapter->GetD3DDevice()->CreatePlacedResource(m_heap, 0, &BufDesc, D3D12_RESOURCE_STATE_COMMON, nullptr, IID_PPV_ARGS(&tempResource));
+		m_GPUVirtualAddress = tempResource->GetGPUVirtualAddress();
+
+//#if UE_MEMORY_TRACE_ENABLED
+//		TraceHeapId = MemoryTrace_HeapSpec(TraceParentHeapId, *(FString(InName) + TEXT(" D3D12Heap")));
+//		// Calling GetResourceAllocationInfo is not trivial, only do it if memory trace is enabled
+//		if (UE_TRACE_CHANNELEXPR_IS_ENABLED(MemAllocChannel))
+//		{
+//			const D3D12_RESOURCE_DESC ResourceDesc = TempResource->GetDesc();
+//			const D3D12_RESOURCE_ALLOCATION_INFO Info = Adapter->GetD3DDevice()->GetResourceAllocationInfo(0, 1, &ResourceDesc);
+//			MemoryTrace_Alloc(GPUVirtualAddress, Info.SizeInBytes, Info.Alignment, EMemoryTraceRootHeap::VideoMemory);
+//			MemoryTrace_MarkAllocAsHeap(GPUVirtualAddress, TraceHeapId);
+//		}
+//#endif
+
+//#if TRACK_RESOURCE_ALLOCATIONS
+//		if (bTrack)
+//		{
+//			Adapter->TrackHeapAllocation(this);
+//		}
+//#endif
+
+	}
+}
+
+void D3D12Heap::BeginTrackingResidency(uint64_t Size)
+{
+//#if ENABLE_RESIDENCY_MANAGEMENT
+//	checkf(bRequiresResidencyTracking, TEXT("Residency tracking is not expected for this resource"));
+//	checkf(!ResidencyHandle, TEXT("Residency tracking is already initialzied for this resource"));
+//	ResidencyHandle = new FD3D12ResidencyHandle;
+//	D3DX12Residency::Initialize(*ResidencyHandle, Heap.GetReference(), Size, this);
+//	D3DX12Residency::BeginTrackingObject(GetParentDevice()->GetResidencyManager(), *ResidencyHandle);
+//#endif // ENABLE_RESIDENCY_MANAGEMENT
+}
+
+void D3D12Heap::DisallowTrackingResidency()
+{
+//#if ENABLE_RESIDENCY_MANAGEMENT
+//	checkf(ResidencyHandle == nullptr, TEXT("Can't disallow residency tracking after it has started. Call this function instead of BeginTrackingResidency()."));
+//	bRequiresResidencyTracking = false;
+//#endif // ENABLE_RESIDENCY_MANAGEMENT
+}
+
+void D3D12Heap::DeferDelete()
+{	
+	// ProcessDeferredDeletionQueue() performs final Release(), but deletion queue itself only holds a raw pointer, so explicit addref is required.
+	//AddRef();
+
+	//FD3D12DynamicRHI::GetD3DRHI()->DeferredDelete(this);
 }
 
 D3D12Buffer::~D3D12Buffer()

@@ -3,8 +3,76 @@
 #include "D3D12Access.h"
 #include <Runtime/Function/Render/Interface/RHIDefinitions.h>
 #include "D3D12Resources.h"
+#include "D3D12PoolAllocator.h"
+#include "D3D12RHICommon.h"
 
 NAMESPACE_XYH_BEGIN
+
+class D3D12ResourceAllocator : public D3D12DeviceChild, public D3D12MultiNodeGPUObject
+{
+public:
+
+	D3D12ResourceAllocator(
+		D3D12Device* parentDevice,
+		RHIGPUMask visibleNodes,
+		const D3D12ResourceInitConfig& inInitConfig,
+		const std::string& name,
+		uint32_t maxSizeForPooling);
+	~D3D12ResourceAllocator();
+
+	const D3D12ResourceInitConfig& GetInitConfig() const { return m_initConfig; }
+	const uint32_t GetMaximumAllocationSizeForPooling() const { return m_maximumAllocationSizeForPooling; }
+
+protected:
+
+	const D3D12ResourceInitConfig m_initConfig;
+	const std::string m_debugName;
+	bool m_initialized;
+
+	// 凡是超过这个尺寸的分配,直接走“专线”(直接创建专属的heap/resource),不进池。
+	// 这类大分配本身发生频率很低,所以(直接分配的)CPU开销可以忽略。
+	const uint32_t m_maximumAllocationSizeForPooling;
+
+	//FCriticalSection CS;	// 线程安全锁
+
+//#if defined(D3D12RHI_TRACK_DETAILED_STATS)
+//	uint32 SpaceAlignedUsed;
+//	uint32 SpaceActualUsed;
+//	uint32 NumBlocksInDeferredDeletionQueue;
+//	uint32 PeakUsage;
+//	uint32 FailedAllocationSpace;
+//#endif
+};
+
+// 使用伙伴分配方法，从一段固定范围的地址中分配内存块。
+// 伙伴分配能够以相当快的速度分配任意大小的块，碎片很少，并且能高效地复用已释放的区间。
+// 当某个块被释放时，如果它的邻居（伙伴）是相邻且空闲的，就会尝试将两者合并。
+// 基于微软（MSFT）billkris 的参考实现。
+// 不幸的是，API 把放置型 buffer 资源的最小尺寸限制为 64K。
+
+class D3D12BuddyAllocator : public D3D12ResourceAllocator
+{
+public:
+	D3D12BuddyAllocator(
+		D3D12Device* parentDevice,
+		RHIGPUMask visibleNodes,
+		const D3D12ResourceInitConfig& inInitConfig,
+		const std::string& name,
+		EResourceAllocationStrategy inAllocationStrategy,
+		uint32_t maxSizeForPooling,
+		uint32_t inMaxBlockSize,
+		uint32_t inMinBlockSize,
+		HeapId inTraceParentHeapId);
+
+protected:
+
+	const uint32_t m_maxBlockSize;
+	const uint32_t m_minBlockSize;
+	const EResourceAllocationStrategy m_allocationStrategy;
+
+	D3D12Resource* m_backingResource;
+	D3D12Heap* m_backingHeap;
+};
 
 class D3D12DefaultBufferAllocator/* : public FD3D12DeviceChild, public FD3D12MultiNodeGPUObject*/
 {

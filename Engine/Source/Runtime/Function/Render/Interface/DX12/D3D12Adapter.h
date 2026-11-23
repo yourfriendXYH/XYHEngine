@@ -26,6 +26,8 @@ public:
 
 	void InitializeDevices();
 
+	bool IsTrackingAllAllocations() const { return m_bTrackAllAllocation; }
+
 protected:
 	UINT m_dxgiFactoryFlag = 0u;
 	IDXGIFactory4* m_dxgiFactory = nullptr;	// DXGI
@@ -33,6 +35,8 @@ protected:
 	IDXGIAdapter1* m_dxgiAdapter = nullptr;	// от©╗╫с©з
 
 	ID3D12Device* m_rootDevice = nullptr;
+
+	bool m_bTrackAllAllocation = false;
 	
 	std::array<D3D12Device*, 1> m_devices;
 

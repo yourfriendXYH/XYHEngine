@@ -3,9 +3,9 @@
 
 NAMESPACE_XYH_BEGIN
 
-D3D12Device::D3D12Device(D3D12Adapter* InAdapter)
-    :
-    D3D12AdapterChild(InAdapter)
+D3D12Device::D3D12Device(RHIGPUMask inGPUMask, D3D12Adapter* inAdapter)
+    : D3D12SingleNodeGPUObject(inGPUMask)
+    , D3D12AdapterChild(inAdapter)
 {
 }
 

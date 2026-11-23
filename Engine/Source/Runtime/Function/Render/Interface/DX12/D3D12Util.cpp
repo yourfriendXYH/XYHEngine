@@ -2,6 +2,16 @@
 
 NAMESPACE_XYH_BEGIN
 
+
+void SetD3D12ObjectName(ID3D12Object* object, const char* name)
+{
+	if (object && name)
+	{
+		//object->SetName();
+	}
+}
+
+
 void D3D12Util::CreateResource(
 	ID3D12Resource*& outResource,
 	ID3D12Device* pDevice,

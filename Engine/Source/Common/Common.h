@@ -12,4 +12,5 @@ namespace XYH \
 
 // USE_VULKAN
 // USE_D3D12
+typedef uint32_t HeapId;
 // USE_OPENGL

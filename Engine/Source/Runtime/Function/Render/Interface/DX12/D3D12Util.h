@@ -4,6 +4,10 @@
 
 NAMESPACE_XYH_BEGIN
 
+//#define VERIFYD3D12RESULT(x) {HRESULT hres = x; if (FAILED(hres)) { VerifyD3D12Result(hres, #x, __FILE__, __LINE__, nullptr); }}
+
+void SetD3D12ObjectName(ID3D12Object* object, const char* name);
+
 class D3D12Util
 {
 public:

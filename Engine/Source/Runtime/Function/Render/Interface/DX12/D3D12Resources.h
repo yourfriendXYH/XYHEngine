@@ -1,8 +1,9 @@
 #pragma once
 #include <Common.h>
 #include <Runtime/Function/Render/Interface/RHIResources.h>
-#include "D3D12Access.h"
 #include <d3d12.h>
+#include "D3D12Access.h"
+#include "D3D12RHICommon.h"
 
 NAMESPACE_XYH_BEGIN
 
@@ -17,6 +18,57 @@ enum class ED3D12ResourceStateMode
 	Default,	// 根据标志决定是否需要跟踪
 	SingleState,
 	MultiState,
+};
+
+class D3D12Heap : public D3D12DeviceChild, public D3D12MultiNodeGPUObject
+{
+public:
+	D3D12Heap(D3D12Device* parent, RHIGPUMask visibleNodes, HeapId inTraceParentHeapId = 0);
+	~D3D12Heap();
+
+	inline ID3D12Heap* GetHeap() const { return m_heap; }
+	void SetHeap(ID3D12Heap* heapIn, const char* const inName, bool bTrack = true, bool bForceGetGPUAddress = false);
+
+	void BeginTrackingResidency(uint64_t Size);
+	void DisallowTrackingResidency(); // Part of workaround for UE-174791 and UE-202367
+
+	void DeferDelete();
+
+	inline std::string GetName() const { return m_heapName; }
+	inline D3D12_HEAP_DESC GetHeapDesc() const { return m_heapDesc; }
+
+//	inline TConstArrayView<FD3D12ResidencyHandle*> GetResidencyHandles()
+//	{
+//#if ENABLE_RESIDENCY_MANAGEMENT
+//		if (bRequiresResidencyTracking)
+//		{
+//			checkf(ResidencyHandle, TEXT("Resource requires residency tracking, but BeginTrackingResidency() was not called."));
+//			return MakeArrayView(&ResidencyHandle, 1);
+//		}
+//		else
+//#endif // ENABLE_RESIDENCY_MANAGEMENT
+//		{
+//			return {};
+//		}
+//	}
+
+	inline D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddress() const { return m_GPUVirtualAddress; }
+
+	inline void SetIsTransient(bool bInIsTransient) { m_bIsTransient = bInIsTransient; }
+	inline bool GetIsTransient() const { return m_bIsTransient; }
+
+private:
+
+	ID3D12Heap* m_heap;
+	std::string m_heapName;
+	bool m_bTrack = true;
+	D3D12_HEAP_DESC m_heapDesc;
+	D3D12_GPU_VIRTUAL_ADDRESS m_GPUVirtualAddress = 0;
+	//D3D12ResidencyHandle* ResidencyHandle = nullptr; // Residency handle owned by this object
+	HeapId m_traceHeapId;
+	HeapId m_traceParentHeapId;
+	bool m_bIsTransient = false; // Whether this is a transient heap
+	//bool m_bRequiresResidencyTracking = bool(ENABLE_RESIDENCY_MANAGEMENT);
 };
 
 class D3D12Resource

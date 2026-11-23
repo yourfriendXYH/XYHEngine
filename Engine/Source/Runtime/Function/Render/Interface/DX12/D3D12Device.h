@@ -26,10 +26,10 @@ public:
 
 };
 
-class D3D12Device : public D3D12AdapterChild
+class D3D12Device final : public D3D12SingleNodeGPUObject, public D3D12AdapterChild
 {
 public:
-	D3D12Device(/*FRHIGPUMask InGPUMask,*/ D3D12Adapter* InAdapter);
+	D3D12Device(RHIGPUMask inGPUMask, D3D12Adapter* inAdapter);
 	~D3D12Device();
 
 	ID3D12Device* GetDevice();

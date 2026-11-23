@@ -1,5 +1,6 @@
 #pragma once
 #include <Common.h>
+#include <Runtime/Function/Render/Interface/MultiGPU.h>
 
 NAMESPACE_XYH_BEGIN
 
@@ -50,6 +51,38 @@ public:
 
 protected:
 	D3D12Device* m_parentDevice = nullptr;
+};
+
+class D3D12GPUObject
+{
+public:
+	D3D12GPUObject(RHIGPUMask InGPUMask, RHIGPUMask InVisibiltyMask)
+	{
+	}
+
+	constexpr RHIGPUMask GetGPUMask() const { return RHIGPUMask::GPU0(); }
+	constexpr RHIGPUMask GetVisibilityMask() const { return RHIGPUMask::GPU0(); }
+};
+
+class D3D12SingleNodeGPUObject : public D3D12GPUObject
+{
+public:
+	D3D12SingleNodeGPUObject(RHIGPUMask NodeMask)
+		: D3D12GPUObject(NodeMask, NodeMask)
+	{
+	}
+
+	constexpr uint32_t GetGPUIndex() const { return 0; }
+};
+
+class D3D12MultiNodeGPUObject : public D3D12GPUObject
+{
+public:
+	D3D12MultiNodeGPUObject(RHIGPUMask NodeMask, RHIGPUMask VisibiltyMask)
+		: D3D12GPUObject(NodeMask, VisibiltyMask)
+	{
+		assert(NodeMask.Intersects(VisibiltyMask));// GPU对象必须在其所属设备上可见
+	}
 };
 
 NAMESPACE_XYH_END

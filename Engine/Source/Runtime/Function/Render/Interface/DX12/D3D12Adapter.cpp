@@ -91,7 +91,7 @@ void D3D12Adapter::InitializeDevices()
 	{
 		CreateRootDevice();
 
-		m_devices[0] = new D3D12Device(this);
+		m_devices[0] = new D3D12Device(RHIGPUMask::FromIndex(0), this);
 		m_devices[0]->SetupAfterDeviceCreation();
 	}
 }
