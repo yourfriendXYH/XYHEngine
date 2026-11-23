@@ -212,21 +212,21 @@ void RenderPipeline::DeferredRender(std::shared_ptr<RHI> pRHI, std::shared_ptr<R
 
 
 	// 绘制阴影
-	static_cast<DirectionalLightShadowPass*>(m_pDirectionalLightPass.get())->Draw();	// 直射光阴影
-	static_cast<PointLightShadowPass*>(m_pPointLightShadowPass.get())->Draw();	// 点光源阴影
+	//static_cast<DirectionalLightShadowPass*>(m_pDirectionalLightPass.get())->Draw();	// 直射光阴影
+	//static_cast<PointLightShadowPass*>(m_pPointLightShadowPass.get())->Draw();	// 点光源阴影
 
-	ColorGradingPass& colorGradingPass = *(static_cast<ColorGradingPass*>(m_pColorGradingPass.get()));
-	FXAAPass& fxaaPass = *(static_cast<FXAAPass*>(m_pFxaaPass.get()));
-	ToneMappingPass& toneMappingPass = *(static_cast<ToneMappingPass*>(m_pToneMappingPass.get()));
-	UIPass& uiPass = *(static_cast<UIPass*>(m_pUIPass.get()));
-	CombineUIPass& combineUIPass = *(static_cast<CombineUIPass*>(m_pCombineUIPass.get()));
-	ParticlePass& particlePass = *(static_cast<ParticlePass*>(m_pParticlePass.get()));
+	//ColorGradingPass& colorGradingPass = *(static_cast<ColorGradingPass*>(m_pColorGradingPass.get()));
+	//FXAAPass& fxaaPass = *(static_cast<FXAAPass*>(m_pFxaaPass.get()));
+	//ToneMappingPass& toneMappingPass = *(static_cast<ToneMappingPass*>(m_pToneMappingPass.get()));
+	//UIPass& uiPass = *(static_cast<UIPass*>(m_pUIPass.get()));
+	//CombineUIPass& combineUIPass = *(static_cast<CombineUIPass*>(m_pCombineUIPass.get()));
+	//ParticlePass& particlePass = *(static_cast<ParticlePass*>(m_pParticlePass.get()));
 
-	MainCameraPass* pMainCameraPass = static_cast<MainCameraPass*>(m_pMainCameraPass.get());
-	ParticlePass* pParticlePassPtr = static_cast<ParticlePass*>(m_pParticlePass.get());
+	//MainCameraPass* pMainCameraPass = static_cast<MainCameraPass*>(m_pMainCameraPass.get());
+	//ParticlePass* pParticlePassPtr = static_cast<ParticlePass*>(m_pParticlePass.get());
 
-	// 将渲染命令缓冲区传给粒子pass
-	pParticlePassPtr->SetRenderCommandBufferHandle(pMainCameraPass->GetRenderCommandBuffer());
+	//// 将渲染命令缓冲区传给粒子pass
+	//pParticlePassPtr->SetRenderCommandBufferHandle(pMainCameraPass->GetRenderCommandBuffer());
 
 	// 延迟渲染
 	//pMainCameraPass->Draw(colorGradingPass, fxaaPass, toneMappingPass, uiPass, combineUIPass, particlePass, pVulkanRHI->m_currentSwapchainImageIndex);
@@ -235,21 +235,10 @@ void RenderPipeline::DeferredRender(std::shared_ptr<RHI> pRHI, std::shared_ptr<R
 	//g_runtime_global_context.m_debugdraw_manager->draw(vulkan_rhi->m_current_swapchain_image_index);
 
 	// 渲染学习测试
-	TestPass* pTestPass = static_cast<TestPass*>(m_pTestPass.get());
-	pTestPass->Draw();
+	//TestPass* pTestPass = static_cast<TestPass*>(m_pTestPass.get());
+	//pTestPass->Draw();
 
-#ifdef USE_VULKAN
-	// 结束命令，提交渲染
-	pVulkanRHI->SubmitRendering(std::bind(&RenderPipeline::PassUpdateAfterRecreateSwapchain, this));	// 提交渲染
-#endif // USE_VULKAN
-#ifdef USE_D3D12
-	pD3D12RHI->SubmitRendering(std::bind(&RenderPipeline::PassUpdateAfterRecreateSwapchain, this));
-#endif // USE_DX12
-#ifdef USE_OPENGL
-	pOpenGLRHI->SubmitRendering(std::bind(&RenderPipeline::PassUpdateAfterRecreateSwapchain, this));
-#endif // USE_OPENGL
-
-
+	pRHI->SubmitRendering(std::bind(&RenderPipeline::PassUpdateAfterRecreateSwapchain, this));
 
 #ifdef USE_VULKAN
 	pParticlePassPtr->CopyNormalAndDepthImage();	// 复制法线和深度图像

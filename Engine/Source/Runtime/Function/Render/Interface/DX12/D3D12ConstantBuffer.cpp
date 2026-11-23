@@ -1,0 +1,7 @@
+#include "D3D12ConstantBuffer.h"
+
+NAMESPACE_XYH_BEGIN
+
+
+
+NAMESPACE_XYH_END

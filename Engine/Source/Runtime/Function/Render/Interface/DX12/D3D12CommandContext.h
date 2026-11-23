@@ -1,12 +1,14 @@
 #pragma once
 #include <Common.h>
+#include <array>
 #include "D3D12Queue.h"
 #include "D3D12RHICommon.h"
+#include "D3D12ConstantBuffer.h"
 
 NAMESPACE_XYH_BEGIN
 
 class D3D12Device;
-class D3D12ConstantBuffer;
+//class D3D12ConstantBuffer;
 
 class D3D12ContextCommon
 {
@@ -39,7 +41,7 @@ public:
 
 public:
 
-	std::array<D3D12ConstantBuffer, 1> m_stageConstantBuffers;
+	std::array<D3D12ConstantBuffer, 1u> m_stageConstantBuffers;
 
 };
 
