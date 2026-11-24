@@ -95,6 +95,7 @@ void RenderSystem::Initialize(ST_RenderSystemInitInfo initInfo)
 	ST_RenderPipelineInitInfo pipelineInitInfo;
 	pipelineInitInfo.m_enableFXAA = true;	// TODO
 	pipelineInitInfo.m_pRenderResource = m_pRenderResource;
+	pipelineInitInfo.m_pWindowSystem = initInfo.m_pWindowSystem;
 	m_pRenderPipeline->Initialize(pipelineInitInfo);
 }
 

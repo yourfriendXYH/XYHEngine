@@ -1,5 +1,7 @@
 #include "WindowSystem.h"
 #include "../../Core/Macro.h"
+#define GLFW_EXPOSE_NATIVE_WIN32
+#include <GLFW/glfw3native.h>
 
 NAMESPACE_XYH_BEGIN
 
@@ -76,6 +78,11 @@ void WindowSystem::SetTitle(const char* title)
 GLFWwindow* WindowSystem::GetWindow() const
 {
     return m_pWindow;
+}
+
+HWND WindowSystem::GetWin32WindowEx() const
+{
+    return glfwGetWin32Window(m_pWindow);
 }
 
 std::array<int, 2> WindowSystem::GetWindowSize() const

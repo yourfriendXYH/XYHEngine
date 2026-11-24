@@ -77,6 +77,7 @@
     <ClCompile Include="Engine\Source\Runtime\Function\Render\RenderScene.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\RenderSwapContext.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\RenderSystem.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Function\Render\SoftwareRasterizationTest.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\WindowSystem.cpp" />
     <ClCompile Include="Engine\Source\Runtime\LumenTest\PreZ.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Resource\AssetManager.cpp" />
@@ -177,6 +178,7 @@
     <ClInclude Include="Engine\Source\Runtime\Function\Render\RenderSwapContext.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\RenderSystem.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\RenderType.h" />
+    <ClInclude Include="Engine\Source\Runtime\Function\Render\SoftwareRasterizationTest.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\WindowSystem.h" />
     <ClInclude Include="Engine\Source\Runtime\LumenTest\PreZ.h" />
     <ClInclude Include="Engine\Source\Runtime\Resource\AssetManager.h" />

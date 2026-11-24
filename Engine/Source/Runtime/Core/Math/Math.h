@@ -258,7 +258,9 @@ public:
 
     static Matrix4x4 makeLookAtMatrix(const Vector3& eye_position, const Vector3& target_position, const Vector3& up_dir);
 
-    static Matrix4x4 makePerspectiveMatrix(Radian fovy, float aspect, float znear, float zfar);
+    static Matrix4x4 makePerspectiveMatrix(Radian fovy, float aspect, float znear, float zfar);     // 右手坐标系空间
+
+    static Matrix4x4 makePerspectiveMatrixRS(Radian fovy, float aspect, float znear, float zfar);   // 左手坐标系空间
 
     static Matrix4x4 makeOrthographicProjectionMatrix(float left, float right, float bottom, float top, float znear, float zfar);
 

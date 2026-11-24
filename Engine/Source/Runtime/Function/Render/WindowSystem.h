@@ -5,6 +5,7 @@
 #include <Common.h>
 #include <array>
 #include <functional>
+#include <Windows.h>
 
 NAMESPACE_XYH_BEGIN
 
@@ -32,6 +33,8 @@ public:
 	void SetTitle(const char* title);	// 设置窗口标题
 
 	GLFWwindow* GetWindow() const;	// 获取窗口指针
+
+	HWND GetWin32WindowEx() const;
 
 	std::array<int, 2> GetWindowSize() const;	// 获取窗口大小
 

@@ -153,6 +153,29 @@ Matrix4x4 Math::makePerspectiveMatrix(Radian fovy, float aspect, float znear, fl
     return ret;
 }
 
+Matrix4x4 Math::makePerspectiveMatrixRS(Radian fovy, float aspect, float znear, float zfar)
+{
+    float tan_half_fovy = Math::tan(fovy / 2.f);
+
+    float top = znear * tan_half_fovy;
+    float bottom = -top;
+    float nearPlaneHeight = top - bottom;
+    float nearPlaneWidth = nearPlaneHeight * aspect;
+    float right = nearPlaneWidth / 2.0f;
+    float left = -right;
+
+    Matrix4x4 ret = Matrix4x4::ZERO;
+    //ret[0][0] = 1.f / (aspect * tan_half_fovy);   // ¼ò»¯
+    //ret[1][1] = 1.f / tan_half_fovy;
+    ret[0][0] = 2.0f * znear / nearPlaneWidth;
+    ret[1][1] = 2.0f * znear / nearPlaneHeight;
+    ret[2][2] = zfar / (zfar - znear);
+    ret[3][2] = 1.f;
+    ret[2][3] = (zfar * znear) / (znear - zfar);
+
+    return ret;
+}
+
 Matrix4x4 Math::makeOrthographicProjectionMatrix(float left, float right, float bottom, float top, float znear, float zfar)
 {
     float inv_width = 1.0f / (right - left);

@@ -13,6 +13,7 @@ struct ST_RenderPipelineInitInfo
 {
 	bool m_enableFXAA = false;	// 是否启用FXAA, FXAA 是一种高效的屏幕空间抗锯齿算法，能够在性能开销较小的情况下提升画面质量
 	std::shared_ptr<RenderResourceBase> m_pRenderResource = nullptr;	// 渲染资源
+	std::shared_ptr<WindowSystem> m_pWindowSystem = nullptr;
 };
 
 class RenderPipelineBase

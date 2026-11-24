@@ -17,7 +17,11 @@
 
 #include "Passes/TestPass.h"
 
+#include "SoftwareRasterizationTest.h"
+
 NAMESPACE_XYH_BEGIN
+
+static SoftwareRasterizationTest* gSRTest = nullptr;
 
 void RenderPipeline::Initialize(ST_RenderPipelineInitInfo initInfo)
 {
@@ -122,6 +126,7 @@ void RenderPipeline::Initialize(ST_RenderPipelineInitInfo initInfo)
 	m_pTestPass->Initialize(&testPassInitInfo);
 
 
+	gSRTest = new SoftwareRasterizationTest(initInfo.m_pWindowSystem.get());
 
 }
 
@@ -174,7 +179,7 @@ void RenderPipeline::DeferredRender(std::shared_ptr<RHI> pRHI, std::shared_ptr<R
 	VulkanRHI* pVulkanRHI = static_cast<VulkanRHI*>(pRHI.get());
 #endif // USE_VULKAN
 #ifdef USE_D3D12
-	D3D12RHI* pD3D12RHI = static_cast<D3D12RHI*>(pRHI.get());
+	//D3D12RHI* pD3D12RHI = static_cast<D3D12RHI*>(pRHI.get());
 #endif // USE_DX12
 #ifdef USE_OPENGL
 	OpenGLRHI* pOpenGLRHI = static_cast<OpenGLRHI*>(pRHI.get());
@@ -185,7 +190,7 @@ void RenderPipeline::DeferredRender(std::shared_ptr<RHI> pRHI, std::shared_ptr<R
 	pVulkanResource->ResetRingBufferOffset(pVulkanRHI->GetCurrentFrameIndex());	// 重置环形缓冲区偏移
 #endif // USE_VULKAN
 #ifdef USE_D3D12
-	pVulkanResource->ResetRingBufferOffset(pD3D12RHI->GetCurrentFrameIndex());
+	//pVulkanResource->ResetRingBufferOffset(pD3D12RHI->GetCurrentFrameIndex());
 #endif // DEBUG
 
 
@@ -195,8 +200,8 @@ void RenderPipeline::DeferredRender(std::shared_ptr<RHI> pRHI, std::shared_ptr<R
 	pVulkanRHI->ResetCommandPool();
 #endif // USE_VULKAN
 #ifdef USE_D3D12
-	pD3D12RHI->WaitForFences();
-	pD3D12RHI->ResetCommandPool();
+	//pD3D12RHI->WaitForFences();
+	//pD3D12RHI->ResetCommandPool();
 #endif // USE_DX12
 
 
@@ -238,7 +243,9 @@ void RenderPipeline::DeferredRender(std::shared_ptr<RHI> pRHI, std::shared_ptr<R
 	//TestPass* pTestPass = static_cast<TestPass*>(m_pTestPass.get());
 	//pTestPass->Draw();
 
-	pRHI->SubmitRendering(std::bind(&RenderPipeline::PassUpdateAfterRecreateSwapchain, this));
+	gSRTest->RenderOneFrame();
+
+	//pRHI->SubmitRendering(std::bind(&RenderPipeline::PassUpdateAfterRecreateSwapchain, this));
 
 #ifdef USE_VULKAN
 	pParticlePassPtr->CopyNormalAndDepthImage();	// 复制法线和深度图像
