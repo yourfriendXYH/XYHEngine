@@ -317,16 +317,19 @@ void StaticMeshComponent::InitFromFile(ID3D12GraphicsCommandList* pCommandList, 
 		m_vertexData = new ST_StaticMeshComponentVertexData[m_vertexCount];
 		fread(m_vertexData, 1, sizeof(ST_StaticMeshComponentVertexData) * m_vertexCount, pFile);
 		// vbo
-		m_pVBO = D3D12Util::CreateBufferObject(
-			pCommandList,
-			pDevice,
-			m_vertexData,
-			GetVertexDataSize(),
-			D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER
-		);
-		m_vboView.BufferLocation = m_pVBO->GetGPUVirtualAddress();
-		m_vboView.SizeInBytes = GetVertexDataSize();
-		m_vboView.StrideInBytes = OnceVertexDataSize();
+		if (pCommandList && pDevice)
+		{
+			m_pVBO = D3D12Util::CreateBufferObject(
+				pCommandList,
+				pDevice,
+				m_vertexData,
+				GetVertexDataSize(),
+				D3D12_RESOURCE_STATE_VERTEX_AND_CONSTANT_BUFFER
+			);
+			m_vboView.BufferLocation = m_pVBO->GetGPUVirtualAddress();
+			m_vboView.SizeInBytes = GetVertexDataSize();
+			m_vboView.StrideInBytes = OnceVertexDataSize();
+		}
 		// 索引数据
 		while (!feof(pFile))
 		{
@@ -346,17 +349,24 @@ void StaticMeshComponent::InitFromFile(ID3D12GraphicsCommandList* pCommandList, 
 			// 索引数据
 			unsigned int* indices = new unsigned int[tempCount];
 			fread(indices, 1, sizeof(unsigned int) * tempCount, pFile);
+			for (size_t i = 0; i < tempCount; i++)
+			{
+				pSubMesh->m_indices.emplace_back(indices[i]);
+			}
 			// ibo
-			pSubMesh->m_pIBO = D3D12Util::CreateBufferObject(
-				pCommandList,
-				pDevice,
-				indices,
-				sizeof(unsigned int) * tempCount,
-				D3D12_RESOURCE_STATE_INDEX_BUFFER
-			);
-			pSubMesh->m_iboView.BufferLocation = pSubMesh->m_pIBO->GetGPUVirtualAddress();
-			pSubMesh->m_iboView.SizeInBytes = sizeof(unsigned int) * tempCount;
-			pSubMesh->m_iboView.Format = DXGI_FORMAT_R32_UINT;
+			if (pCommandList && pDevice)
+			{
+				pSubMesh->m_pIBO = D3D12Util::CreateBufferObject(
+					pCommandList,
+					pDevice,
+					indices,
+					sizeof(unsigned int) * tempCount,
+					D3D12_RESOURCE_STATE_INDEX_BUFFER
+				);
+				pSubMesh->m_iboView.BufferLocation = pSubMesh->m_pIBO->GetGPUVirtualAddress();
+				pSubMesh->m_iboView.SizeInBytes = sizeof(unsigned int) * tempCount;
+				pSubMesh->m_iboView.Format = DXGI_FORMAT_R32_UINT;
+			}
 
 			m_subMeshData.insert(std::pair<std::string, SubMesh*>(name, pSubMesh));
 

@@ -1,19 +1,22 @@
 #include "SoftwareRasterizationTest.h"
 #include <windows.h>
 #include "WindowSystem.h"
+#include "Interface/DX12/D3D12Util.h"
 
 NAMESPACE_XYH_BEGIN
 static int gCanvasWidth = 0, gCanvasHeight = 0;
 static HDC gWindowCompatibleDC = nullptr;
 static HDC gWindowCanvasDC = nullptr;
 static unsigned int* gBackgroundColorBuffer = nullptr;
-static unsigned short* gBackgroundDepthBuffer = nullptr;
+static float* gBackgroundDepthBuffer = nullptr;
 static HBITMAP gColorBitmap = nullptr;
 
-static std::vector<Vector4> gTestVerticesData = {
-    Vector4(-0.5f, -0.5f, 0.0f, 1.0f),
-    Vector4(0.0f, 0.5f, 0.0f, 1.0f),
-    Vector4(0.5f, -0.5f, 0.0f, 1.0f)
+StaticMeshComponent gTestMesh;
+
+static std::vector<TestVertexData> gTestVerticesData = {
+    TestVertexData{Vector4(-0.5f, -0.5f, 0.0f, 1.0f), Vector4(-0.5f, -0.5f, 0.0f, 1.0f), Vector4(0.0f, 1.0f, 0.0f, 1.0f)},
+    TestVertexData{Vector4(0.0f, 0.5f, 0.0f, 1.0f), Vector4(-0.5f, -0.5f, 0.0f, 1.0f), Vector4(0.5f, 0.0f, 0.0f, 1.0f)},
+    TestVertexData{Vector4(0.5f, -0.5f, 0.0f, 1.0f), Vector4(-0.5f, -0.5f, 0.0f, 1.0f), Vector4(1.0f, 1.0f, 0.0f, 1.0f)}
 };
 
 SoftwareRasterizationTest::SoftwareRasterizationTest(WindowSystem* windowSystem)
@@ -40,7 +43,7 @@ SoftwareRasterizationTest::SoftwareRasterizationTest(WindowSystem* windowSystem)
 
     gColorBitmap = CreateDIBSection(gWindowCanvasDC, &bmpInfor, DIB_RGB_COLORS, (void**)&gBackgroundColorBuffer, 0, 0);  // 颜色
     SelectObject(gWindowCompatibleDC, gColorBitmap);
-    gBackgroundDepthBuffer = new unsigned short[windowSize[0] * windowSize[1]]; // 深度
+    gBackgroundDepthBuffer = new float[windowSize[0] * windowSize[1]]; // 深度
 
     m_modelMatrix.makeTrans(0.0f, 0.0f, 2.0f);
     m_modelMatrix = m_modelMatrix.transpose();  // 变为行矩阵
@@ -48,7 +51,29 @@ SoftwareRasterizationTest::SoftwareRasterizationTest(WindowSystem* windowSystem)
     m_projectionMatrix = Math::makePerspectiveMatrixRS(Radian(Degree(60.0f)), float(windowSize[0]) / float(windowSize[1]), 0.1f, 1000.0f);
     m_projectionMatrix = m_projectionMatrix.transpose();
 
-    SetVertexCount(3);
+    gTestMesh.InitFromFile(nullptr, nullptr, "Engine/Resource/niutou.lhsm");
+
+
+    //SetVertexCount(3);
+
+    m_vertices.resize(gTestMesh.m_vertexCount); 
+    m_vertexCount = gTestMesh.m_vertexCount;
+    for (size_t i = 0; i < m_vertices.size(); i++)
+    {
+        m_vertices[i].position = Vector4(gTestMesh.m_vertexData[i].m_position);
+        m_vertices[i].normal = Vector4(gTestMesh.m_vertexData[i].m_normal);
+        m_vertices[i].texcoord = Vector4(gTestMesh.m_vertexData[i].m_texcoord);
+        m_vertices[i].tangent = Vector4(gTestMesh.m_vertexData[i].m_tangent);
+    }
+
+    auto iter = gTestMesh.m_subMeshData.begin();
+    while (iter != gTestMesh.m_subMeshData.end())
+    {
+        m_indices.insert(m_indices.end(), iter->second->m_indices.begin(), iter->second->m_indices.end());
+        m_indexCount += iter->second->m_indexCount;
+
+        iter++;
+    }
 }
 
 
@@ -64,8 +89,13 @@ void SoftwareRasterizationTest::RenderOneFrame()
         for (size_t x = 0; x < gCanvasWidth; x++)
         {
             SetPixelColor(x, y, 41, 77, 121, 255);
+            SetDepthValue(x, y, 1.0);
         }
     }
+
+    m_modelMatrix = Matrix4x4(Vector3(0.f, -0.5f, 2.f), Vector3(1.f, 1.f, 1.f), Quaternion(Radian(Degree(static_cast<float>(m_tempDegree))), Vector3(0.0, 1.0, 0.0)));
+    m_modelMatrix = m_modelMatrix.transpose();
+    m_tempDegree = (m_tempDegree + 1) % 360;
 
     DrawCall();
 
@@ -73,15 +103,18 @@ void SoftwareRasterizationTest::RenderOneFrame()
     Sleep(1);
 }
 
-Vector4 SoftwareRasterizationTest::VertexShader(const Vector4& inPosition, const Matrix4x4& inModelMatrix, const Matrix4x4& inViewMatrix, const Matrix4x4& inProjectionMatrix)
+Vector4 SoftwareRasterizationTest::VertexShader(const Vector4& inPosition, const Vector4& inNormal, const Matrix4x4& inModelMatrix, const Matrix4x4& inViewMatrix, const Matrix4x4& inProjectionMatrix)
 {
     Vector4 positionWS = inPosition * inModelMatrix;
     return positionWS * inViewMatrix * inProjectionMatrix;
 }
 
-void SoftwareRasterizationTest::PixelShader(int inX, int inY)
+void SoftwareRasterizationTest::PixelShader(int inX, int inY, const Vector4& normal, const Vector4& texcoord)
 {
-    SetPixelColor(inX, inY, 255, 255, 255, 255);
+    unsigned char r = (unsigned char)(texcoord.x * 255);
+    unsigned char g = (unsigned char)(texcoord.y * 255);
+    unsigned char b = (unsigned char)(texcoord.z * 255);
+    SetPixelColor(inX, inY, r, g, b, 255);
 }
 
 void SoftwareRasterizationTest::SetPixelColor(int inX, int inY, unsigned char inR, unsigned char inG, unsigned char inB, unsigned char inA)
@@ -110,7 +143,7 @@ void SoftwareRasterizationTest::DrawCall()
     verticesWS.resize(m_vertexCount);
     for (size_t i = 0; i < m_vertices.size(); i++)
     {
-        verticesWS[i] = VertexShader(m_vertices[i], m_modelMatrix, m_viewMatrix, m_projectionMatrix);
+        verticesWS[i] = VertexShader(m_vertices[i].position, m_vertices[i].normal, m_modelMatrix, m_viewMatrix, m_projectionMatrix);
     }
 
     for (size_t i = 0; i < verticesWS.size(); i++)  // Perspective Divide
@@ -130,25 +163,92 @@ void SoftwareRasterizationTest::DrawCall()
         verticesSS[i].y *= (float(gCanvasHeight) - 1.0f);
     }
 
-    RasterSample(verticesSS);
+    for (size_t i = 0; i < m_indexCount; i += 3)
+    {
+        std::vector<Vector4> oneTriangleVerticesSS;
+        oneTriangleVerticesSS.push_back(verticesSS[m_indices[i]]);
+        oneTriangleVerticesSS.push_back(verticesSS[m_indices[i + 1]]);
+        oneTriangleVerticesSS.push_back(verticesSS[m_indices[i + 2]]);
+
+        std::vector<unsigned int> oneTriangleIndices;
+        oneTriangleIndices.push_back(m_indices[i]);
+        oneTriangleIndices.push_back(m_indices[i + 1]);
+        oneTriangleIndices.push_back(m_indices[i + 2]);
+
+        std::vector<Vector4> oneTriangleVerticesNDC;
+        oneTriangleVerticesNDC.push_back(verticesSS[m_indices[i]]);
+        oneTriangleVerticesNDC.push_back(verticesSS[m_indices[i + 1]]);
+        oneTriangleVerticesNDC.push_back(verticesSS[m_indices[i + 2]]);
+
+        RasterSample(oneTriangleVerticesSS, oneTriangleIndices, oneTriangleVerticesNDC);
+    }
 }
 
-Vector4 SoftwareRasterizationTest::RasterSample(const std::vector<Vector4>& vertices)
+void SoftwareRasterizationTest::SetDepthValue(unsigned int inX, unsigned int inY, float value)
 {
-    for (size_t i = 0; i < vertices.size() / 3; i++)
+    int nPixelCount = gCanvasWidth * gCanvasHeight;
+    int nPixelIndex = inX + (gCanvasHeight - inY - 1) * gCanvasWidth;
+    if (nPixelIndex < nPixelCount)
     {
-        for (size_t y = 0; y < gCanvasHeight; y++)
+        gBackgroundDepthBuffer[nPixelIndex] = value;
+    }
+}
+
+float SoftwareRasterizationTest::GetDepthValue(unsigned int inX, unsigned int inY)
+{
+    int nPixelCount = gCanvasWidth * gCanvasHeight;
+    int nPixelIndex = inX + (gCanvasHeight - inY - 1) * gCanvasWidth;
+    if (nPixelIndex < nPixelCount)
+    {
+        return gBackgroundDepthBuffer[nPixelIndex];
+    }
+    return 0.0f;
+}
+
+Vector4 SoftwareRasterizationTest::RasterSample(const std::vector<Vector4>& vertices, const std::vector<unsigned int>& indices, const std::vector<Vector4>& verticesNDC)
+{
+    Vector4 bounding((float(gCanvasWidth) - 1.0f), 0.0f, (float(gCanvasHeight) - 1.0f), 0.0f);
+    for (size_t i = 0; i < 3u; i++)
+    {
+        bounding.x = min(bounding.x, vertices[i].x);
+        bounding.y = max(bounding.y, vertices[i].x);
+        bounding.z = min(bounding.z, vertices[i].y);
+        bounding.w = max(bounding.w, vertices[i].y);
+    }
+
+    // 向上和向下取整，保证光栅化包围盒为像素大小
+    bounding.x = floorf(bounding.x);
+    bounding.y = min(ceilf(bounding.y), (float(gCanvasWidth) - 1.0f));
+    bounding.z = floorf(bounding.z);
+    bounding.w = min(ceilf(bounding.w), (float(gCanvasHeight) - 1.0f));
+
+    for (size_t y = (size_t)bounding.z; y < (size_t)bounding.w; y++)
+    {
+        for (size_t x = (size_t)bounding.x; x < (size_t)bounding.y; x++)
         {
-            for (size_t x = 0; x < gCanvasWidth; x++)
+            Vector4 cof = RasterSampleTriangle(x, y, vertices[0], vertices[1], vertices[2]);
+            if (cof.x >= 0.0f)
             {
-                Vector4 cof = RasterSampleTriangle(x, y, vertices[i * 3], vertices[i * 3 + 1], vertices[i * 3 + 2]);
-                if (cof.x >= 0.0f)
+                // 重心插值
+                // RasterSampleTriangle方法中。第二个点 和 第三个点传入被对调
+                Vector4 normal = m_vertices[indices[0]].normal * cof.x + m_vertices[indices[1]].normal * cof.z + m_vertices[indices[2]].normal * cof.y;
+                //if (normal.z > 0.0000001)   // 背面剔除，临时方案
+                //{
+                //    continue;
+                //}
+
+                Vector4 positionNDC = verticesNDC[0] * cof.x + verticesNDC[1] * cof.z + verticesNDC[2] * cof.y;
+                if (positionNDC.z < GetDepthValue(x, y))
                 {
-                    PixelShader(x, y);
+                    Vector4 texcoord = m_vertices[indices[0]].texcoord * cof.x + m_vertices[indices[1]].texcoord * cof.z + m_vertices[indices[2]].texcoord * cof.y;
+
+                    PixelShader(x, y, normal, texcoord);
+                    SetDepthValue(x, y, positionNDC.z);
                 }
             }
         }
     }
+
     return Vector4();
 }
 

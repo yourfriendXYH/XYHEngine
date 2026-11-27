@@ -76,6 +76,8 @@ public:
 	D3D12_INDEX_BUFFER_VIEW m_iboView;
 
 	unsigned int m_indexCount = 0;
+
+	std::vector<unsigned int> m_indices;
 };
 
 class StaticMeshComponent

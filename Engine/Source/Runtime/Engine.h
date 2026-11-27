@@ -1,6 +1,7 @@
 #pragma once
 #include <string>
 #include "..\Common\Common.h"
+#include <chrono>
 
 NAMESPACE_XYH_BEGIN
 
@@ -47,6 +48,8 @@ public:
 private:
 
 	bool m_isQuit = false;
+
+	std::chrono::steady_clock::time_point m_last_tick_time_point{ std::chrono::steady_clock::now() };
 
 	// 帧率计算变量
 	float m_averageDuration = 0.0f;	// 平均每帧的持续时间
