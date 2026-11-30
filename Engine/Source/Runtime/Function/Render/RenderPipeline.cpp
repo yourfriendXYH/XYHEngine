@@ -123,7 +123,7 @@ void RenderPipeline::Initialize(ST_RenderPipelineInitInfo initInfo)
 	m_pFxaaPass->Initialize(&fxaaPassInitInfo);	// 初始化FXAA渲染通道
 
 	ST_RenderPassInitInfo testPassInitInfo;
-	m_pTestPass->Initialize(&testPassInitInfo);
+	//m_pTestPass->Initialize(&testPassInitInfo);
 
 
 	gSRTest = new SoftwareRasterizationTest(initInfo.m_pWindowSystem.get());
@@ -243,7 +243,7 @@ void RenderPipeline::DeferredRender(std::shared_ptr<RHI> pRHI, std::shared_ptr<R
 	//TestPass* pTestPass = static_cast<TestPass*>(m_pTestPass.get());
 	//pTestPass->Draw();
 
-	gSRTest->RenderOneFrame();
+	gSRTest->RenderOneFrame(pVulkanResource);
 
 	//pRHI->SubmitRendering(std::bind(&RenderPipeline::PassUpdateAfterRecreateSwapchain, this));
 

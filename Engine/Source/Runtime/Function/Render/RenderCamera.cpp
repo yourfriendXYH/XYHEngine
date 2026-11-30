@@ -148,22 +148,22 @@ void RenderCamera::OnKey(int key, int scancode, int action, int mods)
 	switch (key)
 	{
 	case 65:	// A
-		Move(Vector3(-10.0f, 0.0f, 0.0f));
+		Move(Vector3(-1.0f, 0.0f, 0.0f));
 		break;
 	case 83:	// S
-		Move(Vector3(0.0f, 0.0f, -10.0f));
+		Move(Vector3(0.0f, 0.0f, -1.0f));
 		break;
 	case 87:	// W
-		Move(Vector3(0.0f, 0.0f, 10.0f));
+		Move(Vector3(0.0f, 0.0f, 1.0f));
 		break;
 	case 68:	// D
-		Move(Vector3(10.0f, 0.0f, 0.0f));
+		Move(Vector3(1.0f, 0.0f, 0.0f));
 		break;
 	case 69:	// E
-		Move(Vector3(0.0f, 10.0f, 0.0f));
+		Move(Vector3(0.0f, 1.0f, 0.0f));
 		break;
 	case 81:	// Q
-		Move(Vector3(0.0f, -10.0f, 0.0f));
+		Move(Vector3(0.0f, -1.0f, 0.0f));
 		break;
 	default:
 		break;
