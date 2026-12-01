@@ -1,4 +1,4 @@
-#include "SoftwareRasterizationTest.h"
+ï»¿#include "SoftwareRasterizationTest.h"
 #define NOMINMAX
 #include <windows.h>
 #include <algorithm>
@@ -29,7 +29,7 @@ static std::vector<TestVertexData> gTestVerticesData = {
 SoftwareRasterizationTest::SoftwareRasterizationTest(WindowSystem* windowSystem)
 {
     HWND hwnd = windowSystem->GetWin32WindowEx();
-    std::array<int, 2> windowSize = windowSystem->GetWindowSize(); // »ñÈ¡´°¿Ú´óĞ¡
+    std::array<int, 2> windowSize = windowSystem->GetWindowSize(); // è·å–çª—å£å¤§å°
     gCanvasWidth = windowSize[0];
     gCanvasHeight = windowSize[1];
     gWindowCanvasDC = GetDC(hwnd);
@@ -48,12 +48,12 @@ SoftwareRasterizationTest::SoftwareRasterizationTest(WindowSystem* windowSystem)
     bmpInfor.bmiHeader.biClrUsed = 0;
     bmpInfor.bmiHeader.biClrImportant = 0;
 
-    gColorBitmap = CreateDIBSection(gWindowCanvasDC, &bmpInfor, DIB_RGB_COLORS, (void**)&gBackgroundColorBuffer, 0, 0);  // ÑÕÉ«
+    gColorBitmap = CreateDIBSection(gWindowCanvasDC, &bmpInfor, DIB_RGB_COLORS, (void**)&gBackgroundColorBuffer, 0, 0);  // é¢œè‰²
     SelectObject(gWindowCompatibleDC, gColorBitmap);
-    gBackgroundDepthBuffer = new float[windowSize[0] * windowSize[1]]; // Éî¶È
+    gBackgroundDepthBuffer = new float[windowSize[0] * windowSize[1]]; // æ·±åº¦
 
     m_modelMatrix.makeTrans(0.0f, 0.0f, 2.0f);
-    m_modelMatrix = m_modelMatrix.transpose();  // ±äÎªĞĞ¾ØÕó
+    m_modelMatrix = m_modelMatrix.transpose();  // å˜ä¸ºè¡ŒçŸ©é˜µ
 
     m_projectionMatrix = Math::makePerspectiveMatrixRS(Radian(Degree(60.0f)), float(windowSize[0]) / float(windowSize[1]), 0.1f, 1000.0f);
     m_projectionMatrix = m_projectionMatrix.transpose();
@@ -117,7 +117,8 @@ void SoftwareRasterizationTest::RenderOneFrame(RenderResource* renderResource)
     m_tempDegree = (m_tempDegree + 1) % 360;
 
     DrawCall();
-    DrawLine(Vector4(-0.4f, -0.4f, 0.01f, 1.0f), Vector4(0.0f, 0.4f, 0.01f, 1.0f), 0, 255, 0);
+    //DrawLine(Vector4(-0.4f, -0.4f, 0.01f, 1.0f), Vector4(0.0f, 0.4f, 0.01f, 1.0f), 0, 255, 0);
+    DrawLine(Vector4(0.0f, 0.4f, 0.01f, 1.0f), Vector4(0.0f, -0.4f, 0.01f, 1.0f), 0, 255, 0);
     DrawLine(Vector4(0.0f, 0.4f, 0.01f, 1.0f), Vector4(0.4f, -0.4f, 0.01f, 1.0f), 0, 255, 0);
     DrawLine(Vector4(0.4f, -0.4f, 0.01f, 1.0f), Vector4(-0.4f, -0.4f, 0.01f, 1.0f), 0, 255, 0);
 
@@ -245,12 +246,25 @@ void SoftwareRasterizationTest::RasterLine(const Vector4& inStart, const Vector4
     const bool majorX = dx > -dy;
     const float denom = majorX ? (inEnd.x - inStart.x) : (inEnd.y - inStart.y);
 
+    const float dz = inEnd.z - inStart.z;
+    const float dxs = inEnd.x - inStart.x;
+    const float dys = inEnd.y - inStart.y;
+    // åæ ‡è·¨åº¦ä¸è¶³1 åƒç´ æ—¶è¯¥æ–¹å‘å¯¼æ•°æ— æ„ä¹‰(å‚ç›´/æ°´å¹³çº¿),ç½® 0 ç”±å¦ä¸€æ–¹å‘æ‰¿æ‹…
+    const float dzdx = (fabsf(dxs) >= 1.0f) ? dz / dxs : 0.0f;
+    const float dzdy = (fabsf(dys) >= 1.0f) ? dz / dys : 0.0f;
+    const float maxDepthSlope = Vector2(fabsf(dzdx), fabsf(dzdy)).length();
+
+    const float r = 1.0f / 16777216.0f; // 2^24
+    float depthBias = m_slopeScaledDepthBias * maxDepthSlope + m_depthBias * r;
+    if (m_depthBiasClamp > 0.0f)
+        depthBias = std::clamp(depthBias, -m_depthBiasClamp, m_depthBiasClamp);
+
     while (true)
     {
         float t = 0.0f;
         if (denom != 0.0f)
             t = majorX ? (static_cast<float>(x0) - inStart.x) / denom : (static_cast<float>(y0) - inStart.y) / denom;
-        float z = inStart.z + (inEnd.z - inStart.z) * t;
+        float z = inStart.z + (inEnd.z - inStart.z) * t + depthBias;
 
         if (x0 >= 0 && x0 < gCanvasWidth && y0 >= 0 && y0 < gCanvasHeight && z < GetDepthValue(x0, y0))
         {
@@ -305,13 +319,13 @@ Vector4 SoftwareRasterizationTest::RasterSample(const std::vector<Vector4>& vert
         bounding.w = std::max(bounding.w, vertices[i].y);
     }
 
-    // ÏòÉÏºÍÏòÏÂÈ¡Õû£¬±£Ö¤¹âÕ¤»¯°üÎ§ºĞÎªÏñËØ´óĞ¡
+    // å‘ä¸Šå’Œå‘ä¸‹å–æ•´ï¼Œä¿è¯å…‰æ …åŒ–åŒ…å›´ç›’ä¸ºåƒç´ å¤§å°
     bounding.x = floorf(bounding.x);
     bounding.y = std::min(ceilf(bounding.y), (float(gCanvasWidth) - 1.0f));
     bounding.z = floorf(bounding.z);
     bounding.w = std::min(ceilf(bounding.w), (float(gCanvasHeight) - 1.0f));
 
-    // Ğ±ÂÊ¼ÆËã
+    // æ–œç‡è®¡ç®—
     const float det = (vertices[1].x - vertices[0].x) * (vertices[2].y - vertices[0].y)
         - (vertices[2].x - vertices[0].x) * (vertices[1].y - vertices[0].y);
     if (fabsf(det) < 1e-8f)
@@ -334,10 +348,10 @@ Vector4 SoftwareRasterizationTest::RasterSample(const std::vector<Vector4>& vert
             Vector4 cof = RasterSampleTriangle(x, y, vertices[0], vertices[1], vertices[2]);
             if (cof.x >= 0.0f)
             {
-                // ÖØĞÄ²åÖµ
-                // RasterSampleTriangle·½·¨ÖĞ¡£µÚ¶ş¸öµã ºÍ µÚÈı¸öµã´«Èë±»¶Ôµ÷
+                // é‡å¿ƒæ’å€¼
+                // RasterSampleTriangleæ–¹æ³•ä¸­ã€‚ç¬¬äºŒä¸ªç‚¹ å’Œ ç¬¬ä¸‰ä¸ªç‚¹ä¼ å…¥è¢«å¯¹è°ƒ
                 Vector4 normal = m_vertices[indices[0]].normal * cof.x + m_vertices[indices[1]].normal * cof.z + m_vertices[indices[2]].normal * cof.y;
-                //if (normal.z > 0.0000001)   // ±³ÃæÌŞ³ı£¬ÁÙÊ±·½°¸
+                //if (normal.z > 0.0000001)   // èƒŒé¢å‰”é™¤ï¼Œä¸´æ—¶æ–¹æ¡ˆ
                 //{
                 //    continue;
                 //}
