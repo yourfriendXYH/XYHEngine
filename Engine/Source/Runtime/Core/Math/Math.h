@@ -262,6 +262,8 @@ public:
 
     static Matrix4x4 makePerspectiveMatrixRS(Radian fovy, float aspect, float znear, float zfar);   // 左手坐标系空间
 
+    static Matrix4x4 makeOrthographicProjectionMatrixRS(float left, float right, float bottom, float top, float znear, float zfar);   // 左手坐标系空间
+
     static Matrix4x4 makeOrthographicProjectionMatrix(float left, float right, float bottom, float top, float znear, float zfar);
 
     static Matrix4x4 makeOrthographicProjectionMatrix01(float left, float right, float bottom, float top, float znear, float zfar);

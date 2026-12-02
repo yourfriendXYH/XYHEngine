@@ -55,7 +55,14 @@ SoftwareRasterizationTest::SoftwareRasterizationTest(WindowSystem* windowSystem)
     m_modelMatrix.makeTrans(0.0f, 0.0f, 2.0f);
     m_modelMatrix = m_modelMatrix.transpose();  // 变为行矩阵
 
-    m_projectionMatrix = Math::makePerspectiveMatrixRS(Radian(Degree(60.0f)), float(windowSize[0]) / float(windowSize[1]), 0.1f, 1000.0f);
+    float aspect = float(windowSize[0]) / float(windowSize[1]);
+    // 透视
+    //m_projectionMatrix = Math::makePerspectiveMatrixRS(Radian(Degree(60.0f)), aspect, 0.1f, 1000.0f);
+    //m_projectionMatrix = m_projectionMatrix.transpose();
+
+    // 正交
+    float height = 2.0f;
+    m_projectionMatrix = Math::makeOrthographicProjectionMatrixRS(-aspect * height * 0.5f, aspect * height * 0.5f, -height * 0.5f, height * 0.5f, 0.1f, 1000.0f);
     m_projectionMatrix = m_projectionMatrix.transpose();
 
     gTestMesh.InitFromFile(nullptr, nullptr, "Engine/Resource/niutou.lhsm");

@@ -176,6 +176,20 @@ Matrix4x4 Math::makePerspectiveMatrixRS(Radian fovy, float aspect, float znear, 
     return ret;
 }
 
+Matrix4x4 Math::makeOrthographicProjectionMatrixRS(float left, float right, float bottom, float top, float znear, float zfar)
+{
+    Matrix4x4 ret = Matrix4x4::ZERO;
+    ret[0][0] = 2.0f / (right - left);
+    ret[1][1] = 2.0f / (top - bottom);
+    ret[2][2] = 1 / (znear - zfar);
+    ret[0][3] = -(right + left) / (right - left);
+    ret[1][3] = -(top + bottom) / (top - bottom);
+    ret[2][3] = znear / (znear - zfar);
+    ret[3][3] = 1;
+
+    return ret;
+}
+
 Matrix4x4 Math::makeOrthographicProjectionMatrix(float left, float right, float bottom, float top, float znear, float zfar)
 {
     float inv_width = 1.0f / (right - left);
