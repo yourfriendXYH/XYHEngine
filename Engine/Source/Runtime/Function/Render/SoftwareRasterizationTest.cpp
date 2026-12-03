@@ -253,6 +253,7 @@ void SoftwareRasterizationTest::RasterLine(const Vector4& inStart, const Vector4
     const bool majorX = dx > -dy;
     const float denom = majorX ? (inEnd.x - inStart.x) : (inEnd.y - inStart.y);
 
+    // 斜率
     const float dz = inEnd.z - inStart.z;
     const float dxs = inEnd.x - inStart.x;
     const float dys = inEnd.y - inStart.y;

@@ -138,6 +138,104 @@ public:
 	};
 };
 
+typedef class D3D12BuddyAllocator D3D12BaseAllocatorType;
+
+class D3D12BaseShaderResource;
+
+class D3D12ResourceLocation : public D3D12DeviceChild//, public Noncopyable
+{
+public:
+	enum class ResourceLocationType : uint8_t
+	{
+		eUndefined,
+		eStandAlone,
+		eSubAllocation,
+		eFastAllocation,
+		eMultiFrameFastAllocation,
+		eAliased, // XR HMDs are the only use cases
+		eNodeReference,
+		eHeapAliased,
+	};
+
+	enum EAllocatorType : uint8_t
+	{
+		AT_Default, // FD3D12BaseAllocatorType
+		AT_Pool,	// FD3D12PoolAllocator
+		AT_Unknown = 0xff
+	};
+
+public:
+	D3D12ResourceLocation(D3D12Device* Parent);
+	D3D12ResourceLocation(D3D12ResourceLocation&& Other)
+		: D3D12ResourceLocation(Other.GetParentDevice())
+	{
+		//TransferOwnership(*this, Other);
+	}
+
+	~D3D12ResourceLocation();
+
+	void Clear();
+
+	static void TransferOwnership(D3D12ResourceLocation& destination, D3D12ResourceLocation& source);
+
+	void SetOwner(D3D12BaseShaderResource* inOwner) { m_owner = inOwner; };
+	void SetType(ResourceLocationType value) { m_type = value; }
+	void SetResource(D3D12Resource* value);
+
+	void SetAllocator(D3D12BaseAllocatorType* Value) { m_allocator = Value; m_allocatorType = AT_Default; }
+	void SetPoolAllocator(D3D12PoolAllocator* Value) { PoolAllocator = Value; m_allocatorType = AT_Pool; }
+
+private:
+	D3D12BaseShaderResource* m_owner = nullptr;
+
+	D3D12Resource* m_underlyingResource = nullptr;
+
+	ResourceLocationType m_type{ ResourceLocationType::eUndefined };
+
+	// 这属于哪个分配器？
+	union
+	{
+		D3D12BaseAllocatorType* m_allocator;
+		D3D12PoolAllocator* m_poolAllocator;
+	};
+	EAllocatorType m_allocatorType{ AT_Unknown };
+	
+	union PrivateAllocatorData
+	{
+
+	}m_allocatorData;
+
+	// 注意：这些值指向的是该位置的起始处（包含任何填充），而不是底层资源的起始处。
+	void* m_mappedBaseAddress = nullptr;
+	D3D12_GPU_VIRTUAL_ADDRESS m_GPUVirtualAddress{};
+	uint64_t m_offsetFromBaseOfResource{};
+
+	// The size the application asked for
+	uint64_t m_size{};
+
+	bool m_bTransient{ false };
+};
+
+class D3D12BaseShaderResource : public D3D12DeviceChild
+{
+public:
+	D3D12BaseShaderResource(D3D12Device* inParent)
+		: D3D12DeviceChild(inParent)
+		, m_resourceLocation(inParent)
+	{
+
+	}
+
+	~D3D12BaseShaderResource()
+	{
+
+	}
+
+public:
+
+	D3D12ResourceLocation m_resourceLocation;
+};
+
 class D3D12Buffer : public RHIBuffer
 {
 public:

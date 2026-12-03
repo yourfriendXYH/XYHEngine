@@ -44,4 +44,24 @@ struct D3D12ResourceInitConfig
 	ED3D12Access initialD3D12Access;
 };
 
+class D3D12PoolAllocator
+{
+public:
+	D3D12PoolAllocator(
+		D3D12Device* ParentDevice, 
+		RHIGPUMask VisibleNodes, 
+		const D3D12ResourceInitConfig& InInitConfig,
+		const std::string& InName,
+		EResourceAllocationStrategy InAllocationStrategy, 
+		uint64_t InDefaultPoolSize, 
+		uint32_t InPoolAlignment, 
+		uint32_t InMaxAllocationSize, 
+		FRHIMemoryPool::EFreeListOrder InFreeListOrder, 
+		bool bInDefragEnabled, 
+		HeapId InTraceParentHeapId, 
+		ERHIPoolAllocationStrategy InPoolAllocationStrategy, 
+		uint16_t InOverFlowPoolsCount);
+	~D3D12PoolAllocator();
+};
+
 NAMESPACE_XYH_END

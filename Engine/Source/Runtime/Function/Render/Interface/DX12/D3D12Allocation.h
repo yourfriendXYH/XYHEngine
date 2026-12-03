@@ -64,6 +64,8 @@ public:
 		uint32_t inMinBlockSize,
 		HeapId inTraceParentHeapId);
 
+	bool TryAllocate(uint32_t sizeInBytes, uint32_t alignment, D3D12ResourceLocation& resourceLocation);
+
 protected:
 
 	const uint32_t m_maxBlockSize;

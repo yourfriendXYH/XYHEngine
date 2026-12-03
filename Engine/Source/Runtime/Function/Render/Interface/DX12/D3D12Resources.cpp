@@ -120,6 +120,16 @@ D3D12Buffer::~D3D12Buffer()
 }
 
 
+D3D12ResourceLocation::D3D12ResourceLocation(D3D12Device* Parent)
+	: D3D12DeviceChild(Parent)
+{
+}
+
+D3D12ResourceLocation::~D3D12ResourceLocation()
+{
+}
+
+
 void D3D12Buffer::GetResourceDescAndAlignment(const RHIBufferCreateDesc& createDesc, D3D12_RESOURCE_DESC& resourceDesc, uint32_t& alignment)
 {
 	// resourceDesc = CD3DX12_RESOURCE_DESC::Buffer(createDesc.m_size);
