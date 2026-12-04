@@ -4,6 +4,7 @@
 #include <d3d12.h>
 #include "D3D12Access.h"
 #include "D3D12RHICommon.h"
+#include "D3D12PoolAllocator.h"
 
 NAMESPACE_XYH_BEGIN
 
@@ -183,7 +184,16 @@ public:
 	void SetResource(D3D12Resource* value);
 
 	void SetAllocator(D3D12BaseAllocatorType* Value) { m_allocator = Value; m_allocatorType = AT_Default; }
-	void SetPoolAllocator(D3D12PoolAllocator* Value) { PoolAllocator = Value; m_allocatorType = AT_Pool; }
+	void SetPoolAllocator(D3D12PoolAllocator* Value) { m_poolAllocator = Value; m_allocatorType = AT_Pool; }
+
+	void ClearAllocator()
+	{
+		m_allocator = nullptr;
+		m_allocatorType = AT_Unknown;
+	}
+
+	void SetMappedBaseAddress(void* value) { m_mappedBaseAddress = value; }
+	void SetGPUVirtualAddress(D3D12_GPU_VIRTUAL_ADDRESS value) { m_GPUVirtualAddress = value; }
 
 private:
 	D3D12BaseShaderResource* m_owner = nullptr;

@@ -1,6 +1,7 @@
 #pragma once
 #include <Common.h>
 #include <d3d12.h>
+#include <Runtime/Function/Render/Interface/RHIPoolAllocator.h>
 #include "D3D12Access.h"
 
 NAMESPACE_XYH_BEGIN
@@ -56,7 +57,7 @@ public:
 		uint64_t InDefaultPoolSize, 
 		uint32_t InPoolAlignment, 
 		uint32_t InMaxAllocationSize, 
-		FRHIMemoryPool::EFreeListOrder InFreeListOrder, 
+		RHIMemoryPool::EFreeListOrder InFreeListOrder, 
 		bool bInDefragEnabled, 
 		HeapId InTraceParentHeapId, 
 		ERHIPoolAllocationStrategy InPoolAllocationStrategy, 
