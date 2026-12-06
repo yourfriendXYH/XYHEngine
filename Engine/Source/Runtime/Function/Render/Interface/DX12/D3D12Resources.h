@@ -38,20 +38,20 @@ public:
 	inline std::string GetName() const { return m_heapName; }
 	inline D3D12_HEAP_DESC GetHeapDesc() const { return m_heapDesc; }
 
-//	inline TConstArrayView<FD3D12ResidencyHandle*> GetResidencyHandles()
-//	{
-//#if ENABLE_RESIDENCY_MANAGEMENT
-//		if (bRequiresResidencyTracking)
-//		{
-//			checkf(ResidencyHandle, TEXT("Resource requires residency tracking, but BeginTrackingResidency() was not called."));
-//			return MakeArrayView(&ResidencyHandle, 1);
-//		}
-//		else
-//#endif // ENABLE_RESIDENCY_MANAGEMENT
-//		{
-//			return {};
-//		}
-//	}
+	//	inline TConstArrayView<FD3D12ResidencyHandle*> GetResidencyHandles()
+	//	{
+	//#if ENABLE_RESIDENCY_MANAGEMENT
+	//		if (bRequiresResidencyTracking)
+	//		{
+	//			checkf(ResidencyHandle, TEXT("Resource requires residency tracking, but BeginTrackingResidency() was not called."));
+	//			return MakeArrayView(&ResidencyHandle, 1);
+	//		}
+	//		else
+	//#endif // ENABLE_RESIDENCY_MANAGEMENT
+	//		{
+	//			return {};
+	//		}
+	//	}
 
 	inline D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddress() const { return m_GPUVirtualAddress; }
 
@@ -194,6 +194,21 @@ public:
 
 	void SetMappedBaseAddress(void* value) { m_mappedBaseAddress = value; }
 	void SetGPUVirtualAddress(D3D12_GPU_VIRTUAL_ADDRESS value) { m_GPUVirtualAddress = value; }
+	void SetOffsetFromBaseOfResource(uint64_t value) { m_offsetFromBaseOfResource = value; }
+	void SetSize(uint64_t value) { m_size = value; }
+
+	// Getters
+	ResourceLocationType GetType() const { return m_type; }
+	EAllocatorType GetAllocatorType() const { return m_allocatorType; }
+	D3D12BaseAllocatorType* GetAllocator() { /*check(AT_Default == AllocatorType);*/ return m_allocator; }
+	D3D12PoolAllocator* GetPoolAllocator() { /*check(AT_Pool == AllocatorType);*/ return m_poolAllocator; }
+	D3D12Resource* GetResource() const { return m_underlyingResource; }
+	void* GetMappedBaseAddress() const { return m_mappedBaseAddress; }
+	D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddress() const { return m_GPUVirtualAddress; }
+	uint64_t GetOffsetFromBaseOfResource() const { return m_offsetFromBaseOfResource; }
+	uint64_t GetSize() const { return m_Size; }
+	//D3D12BuddyAllocatorPrivateData& GetBuddyAllocatorPrivateData() { return m_allocatorData.BuddyAllocatorPrivateData; }
+	//D3D12PoolAllocatorPrivateData& GetPoolAllocatorPrivateData() { return m_allocatorData.PoolAllocatorPrivateData; }
 
 private:
 	D3D12BaseShaderResource* m_owner = nullptr;
@@ -209,7 +224,7 @@ private:
 		D3D12PoolAllocator* m_poolAllocator;
 	};
 	EAllocatorType m_allocatorType{ AT_Unknown };
-	
+
 	union PrivateAllocatorData
 	{
 
@@ -250,7 +265,7 @@ class D3D12Buffer : public RHIBuffer
 {
 public:
 	D3D12Buffer(const RHIBufferCreateDesc& InCreateDesc)
-		: 
+		:
 		RHIBuffer(InCreateDesc)
 	{
 	}
@@ -275,7 +290,7 @@ public:
 
 private:
 
-// test
+	// test
 public:
 
 	bool m_bIsRT;
