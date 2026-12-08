@@ -7,6 +7,7 @@ NAMESPACE_XYH_BEGIN
 
 using D3D12AccessUnderlyingType = std::underlying_type_t<ERHIAccess>;	// 等价于uint32_t
 
+// 抽象的资源访问类型
 enum class ED3D12Access : D3D12AccessUnderlyingType
 {
 	Unknown = static_cast<D3D12AccessUnderlyingType>(ERHIAccess::Unknown),

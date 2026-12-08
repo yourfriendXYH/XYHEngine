@@ -3,6 +3,7 @@
 #include <d3dx12_core.h>
 #include "D3D12Device.h"
 #include "D3D12Util.h"
+#include "D3D12Adapter.h"
 
 NAMESPACE_XYH_BEGIN
 

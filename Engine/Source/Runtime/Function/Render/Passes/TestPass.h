@@ -5,6 +5,7 @@
 
 #include <Runtime/Function/Render/Interface/OpenGL/OpenGLUtil.h>
 #include <Runtime/Function/Render/Interface/DX12/D3D12Util.h>
+#include <Runtime/Function/Render/Interface/DX12/D3D12Resources.h>
 
 NAMESPACE_XYH_BEGIN
 

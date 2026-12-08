@@ -291,6 +291,9 @@
     <ClCompile Include="Engine\Source\Runtime\Function\Render\SoftwareRasterizationTest.cpp">
       <Filter>Engine\Source\Runtime\Function\Render</Filter>
     </ClCompile>
+    <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\RHIPoolAllocator.cpp">
+      <Filter>Engine\Source\Runtime\Function\Render\Interface</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Engine\Source\Runtime\Engine.h">
@@ -598,6 +601,15 @@
     </ClInclude>
     <ClInclude Include="Engine\Source\Runtime\Function\Render\SoftwareRasterizationTest.h">
       <Filter>Engine\Source\Runtime\Function\Render</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\RHIPoolAllocator.h">
+      <Filter>Engine\Source\Runtime\Function\Render\Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\RHIPipeline.h">
+      <Filter>Engine\Source\Runtime\Function\Render\Interface</Filter>
+    </ClInclude>
+    <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\RHIContext.h">
+      <Filter>Engine\Source\Runtime\Function\Render\Interface</Filter>
     </ClInclude>
   </ItemGroup>
   <ItemGroup>

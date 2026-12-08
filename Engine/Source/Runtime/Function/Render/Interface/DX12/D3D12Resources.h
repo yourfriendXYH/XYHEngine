@@ -5,6 +5,8 @@
 #include "D3D12Access.h"
 #include "D3D12RHICommon.h"
 #include "D3D12PoolAllocator.h"
+#include "D3D12Util.h"
+#include "D3D12CommandContext.h"
 
 NAMESPACE_XYH_BEGIN
 
@@ -137,6 +139,39 @@ public:
 		const uint32_t bBuffer : 1;
 		const uint32_t bReadBackResource : 1;
 	};
+
+	inline void* Map(const D3D12_RANGE* readRange = nullptr)
+	{
+		if (m_numMapCalls == 0)
+		{
+			//check(Resource);
+			//check(ResourceBaseAddress == nullptr);
+			//VERIFYD3D12RESULT(Resource->Map(0, ReadRange, &ResourceBaseAddress));
+			m_resource->Map(0, readRange, &m_resourceBaseAddress);
+		}
+		else
+		{
+			//check(ResourceBaseAddress);
+		}
+		++m_numMapCalls;
+
+		return m_resourceBaseAddress;
+	}
+
+	D3D12_HEAP_TYPE GetHeapType() const { return m_heapType; }
+	D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddress() const { return m_GPUVirtualAddress; }
+
+private:
+	ID3D12Resource* m_resource = nullptr;
+
+	D3D12_GPU_VIRTUAL_ADDRESS m_GPUVirtualAddress{};
+	void* m_resourceBaseAddress = nullptr;
+
+	D3D12Heap* m_heap = nullptr;
+
+	D3D12_HEAP_TYPE m_heapType;
+
+	int32_t m_numMapCalls = 0;
 };
 
 typedef class D3D12BuddyAllocator D3D12BaseAllocatorType;
@@ -206,9 +241,44 @@ public:
 	void* GetMappedBaseAddress() const { return m_mappedBaseAddress; }
 	D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddress() const { return m_GPUVirtualAddress; }
 	uint64_t GetOffsetFromBaseOfResource() const { return m_offsetFromBaseOfResource; }
-	uint64_t GetSize() const { return m_Size; }
+	uint64_t GetSize() const { return m_size; }
 	//D3D12BuddyAllocatorPrivateData& GetBuddyAllocatorPrivateData() { return m_allocatorData.BuddyAllocatorPrivateData; }
 	//D3D12PoolAllocatorPrivateData& GetPoolAllocatorPrivateData() { return m_allocatorData.PoolAllocatorPrivateData; }
+
+	bool OnAllocationMoved(D3D12ContextArray const& contexts, RHIPoolAllocationData* inNewData, ED3D12Access& outRHIAccess);
+	bool UnlockPoolData();
+
+	bool IsValid() const { return m_type != ResourceLocationType::eUndefined; }
+
+	void AsStandAlone(D3D12Resource* resource, uint64_t inSize = 0, bool bInIsTransient = false, const D3D12_HEAP_PROPERTIES* customHeapProperties = nullptr);
+	bool IsStandaloneOrPooledPlacedResource() const;
+
+	void AsHeapAliased(D3D12Resource* resource)
+	{
+		SetType(D3D12ResourceLocation::ResourceLocationType::eHeapAliased);
+		SetResource(resource);
+		SetSize(0);
+
+		if (IsCPUWritable(resource->GetHeapType()))
+		{
+			D3D12_RANGE range = { 0, 0 };
+			SetMappedBaseAddress(resource->Map(&range));
+		}
+		SetGPUVirtualAddress(resource->GetGPUVirtualAddress());
+	}
+
+	void AsFastAllocation(D3D12Resource* resource, uint32_t bufferSize, D3D12_GPU_VIRTUAL_ADDRESS GPUBase, void* CPUBase, uint64_t resourceOffsetBase, uint64_t offset, bool bMultiFrame = false)
+	{
+		if (bMultiFrame)
+		{
+			//resource->AddRef();
+			SetType(ResourceLocationType::eMultiFrameFastAllocation);
+		}
+		else
+		{
+
+		}
+	}
 
 private:
 	D3D12BaseShaderResource* m_owner = nullptr;

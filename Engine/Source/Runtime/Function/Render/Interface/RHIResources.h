@@ -5,6 +5,8 @@
 #include "RHIAccess.h"
 #include "RHIUtilities.h"
 #include "PixelFormat.h"
+#include "RHIPipeline.h"
+#include "RHIContext.h"
 
 NAMESPACE_XYH_BEGIN
 
@@ -311,6 +313,13 @@ public:
 
 private:
 
+};
+
+class RHIContextArray : public TRHIPipelineArray<IRHIComputeContext*>
+{
+//	using Base = TRHIPipelineArray<IRHIComputeContext*>;
+//public:
+//	using Base::Base;
 };
 
 NAMESPACE_XYH_END

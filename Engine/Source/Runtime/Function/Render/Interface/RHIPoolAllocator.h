@@ -25,6 +25,11 @@ enum class ERHIPoolAllocationStrategy
 	Count
 };
 
+struct RHIPoolAllocationData
+{
+public:
+};
+
 class RHIMemoryPool
 {
 public:

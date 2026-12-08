@@ -1,6 +1,9 @@
 #pragma once
 #include <Common.h>
 #include <array>
+#include <Runtime/Function/Render/Interface/RHIPipeline.h>
+#include <Runtime/Function/Render/Interface/RHIContext.h>
+#include <Runtime/Function/Render/Interface/RHIResources.h>
 #include "D3D12Queue.h"
 #include "D3D12RHICommon.h"
 #include "D3D12ConstantBuffer.h"
@@ -27,10 +30,15 @@ public:
 	bool const m_bIsDefaultContext;
 };
 
-class D3D12CommandContextBase : public D3D12AdapterChild
+class D3D12CommandContextBase : public IRHIComputeContext, public D3D12AdapterChild
 {
 public:
 	D3D12CommandContextBase(D3D12Adapter* inParentAdapter/*, FRHIGPUMask InGPUMask*/);
+
+	static D3D12CommandContextBase* Get(IRHIComputeContext* RHIContext)
+	{
+		return RHIContext ? static_cast<D3D12CommandContextBase*>(&RHIContext->GetLowestLevelContext()) : nullptr;
+	}
 };
 
 class D3D12CommandContext : public D3D12ContextCommon, public D3D12CommandContextBase, public D3D12DeviceChild
@@ -43,6 +51,31 @@ public:
 
 	std::array<D3D12ConstantBuffer, 1u> m_stageConstantBuffers;
 
+};
+
+class D3D12ContextArray : public TRHIPipelineArray<D3D12CommandContextBase*>
+{
+public:
+	// set
+	D3D12ContextArray(RHIContextArray const& contexts)
+	{
+		for (int32_t index = 0; index < int32_t(ERHIPipelineType::Num); ++index)
+		{
+			(*this)[index] = D3D12CommandContextBase::Get(contexts[index]);
+		}
+	}
+
+	// get
+	operator RHIContextArray() const
+	{
+		RHIContextArray result;
+		for (int32_t index = 0; index < int32_t(ERHIPipelineType::Num); ++index)
+		{
+			D3D12CommandContextBase* base = (*this)[index];
+			result[index] = base ? &base->GetHighestLevelContext() : nullptr;
+		}
+		return result;
+	}
 };
 
 NAMESPACE_XYH_END

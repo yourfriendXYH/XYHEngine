@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <ItemGroup Label="ProjectConfigurations">
     <ProjectConfiguration Include="Debug|Win32">
@@ -49,6 +49,7 @@
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\OpenGL\OpenGLUtil.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\OpenGL\Util.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\RHIBufferInitializer.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\RHIPoolAllocator.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\RHIResources.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\RHITextureInitializer.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\RHIUtilities.cpp" />
@@ -141,7 +142,10 @@
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\RHI.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\RHIAccess.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\RHIBufferInitializer.h" />
+    <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\RHIContext.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\RHIDefinitions.h" />
+    <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\RHIPipeline.h" />
+    <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\RHIPoolAllocator.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\RHIResources.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\RHIStruct.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\RHITextureInitializer.h" />

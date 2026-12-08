@@ -1,8 +1,16 @@
 #pragma once
-#include "D3D12RHI.h"
+#include <d3d12.h>
+#include "D3D12Access.h"
+#include <vector>
+#include <string>
 #include <unordered_map>
 
 NAMESPACE_XYH_BEGIN
+
+inline bool IsCPUWritable(D3D12_HEAP_TYPE HeapType, const D3D12_HEAP_PROPERTIES* pCustomHeapProperties = nullptr)
+{
+	return HeapType == D3D12_HEAP_TYPE_UPLOAD || (HeapType == D3D12_HEAP_TYPE_CUSTOM && (pCustomHeapProperties->CPUPageProperty == D3D12_CPU_PAGE_PROPERTY_WRITE_COMBINE || pCustomHeapProperties->CPUPageProperty == D3D12_CPU_PAGE_PROPERTY_WRITE_BACK));
+}
 
 //#define VERIFYD3D12RESULT(x) {HRESULT hres = x; if (FAILED(hres)) { VerifyD3D12Result(hres, #x, __FILE__, __LINE__, nullptr); }}
 
