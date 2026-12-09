@@ -181,6 +181,7 @@ class D3D12BaseShaderResource;
 class D3D12ResourceLocation : public D3D12DeviceChild//, public Noncopyable
 {
 public:
+	// GPU内存“地址簿”的账目类型
 	enum class ResourceLocationType : uint8_t
 	{
 		eUndefined,
@@ -276,9 +277,52 @@ public:
 		}
 		else
 		{
-
+			SetType(ResourceLocationType::eFastAllocation);
 		}
+		SetResource(resource);
+		SetSize(bufferSize);
+		SetOffsetFromBaseOfResource(resourceOffsetBase + offset);
+
+		if (CPUBase != nullptr)
+		{
+			SetMappedBaseAddress((uint8_t*)CPUBase + offset);
+		}
+		SetGPUVirtualAddress(GPUBase + offset);
 	}
+
+#if D3D12RHI_SUPPORTS_ALIASED_RHI_RESOURCES
+	// XR 插件会对纹理做别名（alias），因此这允许两个或更多资源位置引用同一个底层资源。
+	// 我们应尽可能避免这种情况，因为它需要昂贵的引用计数，并且会使资源所有权模型复杂化。
+	static void Alias(FD3D12ResourceLocation& Destination, FD3D12ResourceLocation& Source);
+#endif
+
+	static void RederenceNode(D3D12Device* nodeDevice, D3D12ResourceLocation& destination, D3D12ResourceLocation& source);
+
+	bool IsAliased() const
+	{
+		return (m_type == ResourceLocationType::eAliased) || (m_type == ResourceLocationType::eHeapAliased);
+	}
+
+	void SetTransient(bool bInTransient)
+	{
+		m_bTransient = bInTransient;
+	}
+	bool IsTransient() const
+	{
+		return m_bTransient;
+	}
+
+	void* GetAddressForLLMTracking() const
+	{
+		return (uint8_t*)this + 1;
+	}
+
+private:
+	template<bool bReleaseResource>
+	void InternalClear();
+
+	void ReleaseResource();
+	void UpdateStandAloneStats(bool bIncrement);
 
 private:
 	D3D12BaseShaderResource* m_owner = nullptr;
