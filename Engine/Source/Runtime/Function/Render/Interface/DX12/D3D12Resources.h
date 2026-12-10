@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <Common.h>
 #include <Runtime/Function/Render/Interface/RHIResources.h>
 #include <d3d12.h>
@@ -18,7 +18,7 @@ constexpr T Align(T Val, uint64_t Alignment)
 
 enum class ED3D12ResourceStateMode
 {
-	Default,	// ¸ù¾İ±êÖ¾¾ö¶¨ÊÇ·ñĞèÒª¸ú×Ù
+	Default,	// æ ¹æ®æ ‡å¿—å†³å®šæ˜¯å¦éœ€è¦è·Ÿè¸ª
 	SingleState,
 	MultiState,
 };
@@ -176,22 +176,45 @@ private:
 
 typedef class D3D12BuddyAllocator D3D12BaseAllocatorType;
 
+struct D3D12BuddyAllocatorPrivateData
+{
+public:
+	void Init()
+	{
+		offset = 0;
+		order = 0;
+	}
+public:
+	uint32_t offset;
+	uint32_t order;
+};
+
+struct D3D12PoolAllocatorPrivateData
+{
+	RHIPoolAllocationData poolData;
+
+	void Init()
+	{
+		poolData.Reset();
+	}
+};
+
 class D3D12BaseShaderResource;
 
 class D3D12ResourceLocation : public D3D12DeviceChild//, public Noncopyable
 {
 public:
-	// GPUÄÚ´æ¡°µØÖ·²¾¡±µÄÕËÄ¿ÀàĞÍ
+	// GPUå†…å­˜â€œåœ°å€ç°¿â€çš„è´¦ç›®ç±»å‹
 	enum class ResourceLocationType : uint8_t
 	{
 		eUndefined,
-		eStandAlone,
-		eSubAllocation,
-		eFastAllocation,
-		eMultiFrameFastAllocation,
-		eAliased, // XR HMDs are the only use cases
-		eNodeReference,
-		eHeapAliased,
+		eStandAlone,	// ç‹¬ç«‹ä¸“å±èµ„æºï¼šå¤§äºæ± é—¨æ§›çš„åˆ†é…, AsStandAlone()è®¾ç½®
+		eSubAllocation,	// å¤§èµ„æºé‡ŒæŠ å‡ºæ¥çš„ä¸€è§’ï¼šFD3D12BuddyAllocator / MultiBuddyAllocator
+		eFastAllocation,	// å¸¸é‡ç¯å½¢å †é¡µå†…çš„ä¸€æ®µï¼šFD3D12FastAllocator (FastConstantAllocator)
+		eMultiFrameFastAllocation,	// åŒä¸Š,ä½†å…è®¸è·¨å¤šå¸§ä½¿ç”¨(ä¸Šä¼ å †é‚£æ¡è·¯)ï¼šUploadHeapAllocator / FastAllocator çš„å¤šå¸§æ¨¡å¼
+		eAliased, // XR HMDs are the only use cases å¤šä¸ª LocationæŒ‡å‘åŒä¸€ä¸ªID3D12Resource(èµ„æºçº§åˆ«å)
+		eNodeReference,	// å¦ä¸€å¼ GPUä¸ŠåŒä¸€ä¸ªèµ„æºçš„é•œåƒå¼•ç”¨(mGPU)ï¼Œå¤šGPUæ—¶é€‚ç”¨
+		eHeapAliased,	// å¤šä¸ªLocation æŒ‡å‘åŒä¸€ä¸ªID3D12Heap(å †çº§åˆ«å, å„æŒ‚è‡ªå·±çš„placed resource)ï¼šAsHeapAliased(),å †å…±äº«ã€èµ„æºç‹¬ç«‹
 	};
 
 	enum EAllocatorType : uint8_t
@@ -206,7 +229,7 @@ public:
 	D3D12ResourceLocation(D3D12ResourceLocation&& Other)
 		: D3D12ResourceLocation(Other.GetParentDevice())
 	{
-		//TransferOwnership(*this, Other);
+		TransferOwnership(*this, Other);
 	}
 
 	~D3D12ResourceLocation();
@@ -291,8 +314,8 @@ public:
 	}
 
 #if D3D12RHI_SUPPORTS_ALIASED_RHI_RESOURCES
-	// XR ²å¼ş»á¶ÔÎÆÀí×ö±ğÃû£¨alias£©£¬Òò´ËÕâÔÊĞíÁ½¸ö»ò¸ü¶à×ÊÔ´Î»ÖÃÒıÓÃÍ¬Ò»¸öµ×²ã×ÊÔ´¡£
-	// ÎÒÃÇÓ¦¾¡¿ÉÄÜ±ÜÃâÕâÖÖÇé¿ö£¬ÒòÎªËüĞèÒª°º¹óµÄÒıÓÃ¼ÆÊı£¬²¢ÇÒ»áÊ¹×ÊÔ´ËùÓĞÈ¨Ä£ĞÍ¸´ÔÓ»¯¡£
+	// XR æ’ä»¶ä¼šå¯¹çº¹ç†åšåˆ«åï¼ˆaliasï¼‰ï¼Œå› æ­¤è¿™å…è®¸ä¸¤ä¸ªæˆ–æ›´å¤šèµ„æºä½ç½®å¼•ç”¨åŒä¸€ä¸ªåº•å±‚èµ„æºã€‚
+	// æˆ‘ä»¬åº”å°½å¯èƒ½é¿å…è¿™ç§æƒ…å†µï¼Œå› ä¸ºå®ƒéœ€è¦æ˜‚è´µçš„å¼•ç”¨è®¡æ•°ï¼Œå¹¶ä¸”ä¼šä½¿èµ„æºæ‰€æœ‰æƒæ¨¡å‹å¤æ‚åŒ–ã€‚
 	static void Alias(FD3D12ResourceLocation& Destination, FD3D12ResourceLocation& Source);
 #endif
 
@@ -331,7 +354,7 @@ private:
 
 	ResourceLocationType m_type{ ResourceLocationType::eUndefined };
 
-	// ÕâÊôÓÚÄÄ¸ö·ÖÅäÆ÷£¿
+	// è¿™å±äºå“ªä¸ªåˆ†é…å™¨ï¼Ÿ
 	union
 	{
 		D3D12BaseAllocatorType* m_allocator;
@@ -341,10 +364,11 @@ private:
 
 	union PrivateAllocatorData
 	{
-
+		D3D12BuddyAllocatorPrivateData BuddyAllocatorPrivateData;
+		D3D12PoolAllocatorPrivateData PoolAllocatorPrivateData;
 	}m_allocatorData;
 
-	// ×¢Òâ£ºÕâĞ©ÖµÖ¸ÏòµÄÊÇ¸ÃÎ»ÖÃµÄÆğÊ¼´¦£¨°üº¬ÈÎºÎÌî³ä£©£¬¶ø²»ÊÇµ×²ã×ÊÔ´µÄÆğÊ¼´¦¡£
+	// æ³¨æ„ï¼šè¿™äº›å€¼æŒ‡å‘çš„æ˜¯è¯¥ä½ç½®çš„èµ·å§‹å¤„ï¼ˆåŒ…å«ä»»ä½•å¡«å……ï¼‰ï¼Œè€Œä¸æ˜¯åº•å±‚èµ„æºçš„èµ·å§‹å¤„ã€‚
 	void* m_mappedBaseAddress = nullptr;
 	D3D12_GPU_VIRTUAL_ADDRESS m_GPUVirtualAddress{};
 	uint64_t m_offsetFromBaseOfResource{};
@@ -385,7 +409,7 @@ public:
 	}
 	virtual ~D3D12Buffer();
 
-	// ½«RHIBufferCreateDesc×ª»»ÎªD3D12_RESOURCE_DESC£¬²¢bufferµÄ¶ÔÆëÖµ
+	// å°†RHIBufferCreateDescè½¬æ¢ä¸ºD3D12_RESOURCE_DESCï¼Œå¹¶bufferçš„å¯¹é½å€¼
 	// UE5.8
 	static void GetResourceDescAndAlignment(const RHIBufferCreateDesc& createDesc, D3D12_RESOURCE_DESC& resourceDesc, uint32_t& alignment);
 

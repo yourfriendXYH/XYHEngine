@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <Common.h>
 #include <cstdint>
 
@@ -8,7 +8,7 @@ class FRHIPoolResource
 {
 };
 
-// ³ØËùÖ§³Ö×ÊÔ´ÀàĞÍ£¨¿ÉÒÔÊÇÈÎÒâÒ»ÖÖ»òÈ«²¿£©¡£
+// æ± æ‰€æ”¯æŒèµ„æºç±»å‹ï¼ˆå¯ä»¥æ˜¯ä»»æ„ä¸€ç§æˆ–å…¨éƒ¨ï¼‰ã€‚
 enum class ERHIPoolResourceTypes
 {
 	Buffers = 0x1,
@@ -17,7 +17,7 @@ enum class ERHIPoolResourceTypes
 	All = Buffers | RTDSTextures | NonRTDSTextures,
 };
 
-// ·ÖÅä²ßÂÔÀàĞÍ
+// åˆ†é…ç­–ç•¥ç±»å‹
 enum class ERHIPoolAllocationStrategy
 {
 	Immediate,
@@ -28,6 +28,7 @@ enum class ERHIPoolAllocationStrategy
 struct RHIPoolAllocationData
 {
 public:
+	void Reset();
 };
 
 class RHIMemoryPool

@@ -98,6 +98,7 @@
     <ClInclude Include="Engine\Shader\Generated\Cpp\ParticleSimulateComp.h" />
     <ClInclude Include="Engine\Source\Common\Common.h" />
     <ClInclude Include="Engine\Source\Editor\Editor.h" />
+    <ClInclude Include="Engine\Source\Runtime\Core\EngineMemory.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\LogSystem.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Macro.h" />
     <ClInclude Include="Engine\Source\Runtime\Core\Math\AxisAligned.h" />

@@ -1,5 +1,6 @@
-#include "D3D12Resources.h"
+ï»¿#include "D3D12Resources.h"
 #include <Runtime/Core/Misc/EnumClassFlags.h>
+#include <Runtime/Core/EngineMemory.h>
 #include <d3dx12_core.h>
 #include "D3D12Device.h"
 #include "D3D12Util.h"
@@ -55,7 +56,7 @@ void D3D12Heap::SetHeap(ID3D12Heap* heapIn, const char* const inName, bool bTrac
 //	bRequiresResidencyTracking = !bMultiGPUEnabled || IsGPUOnly(HeapDesc.Properties.Type, &HeapDesc.Properties);
 //#endif // ENABLE_RESIDENCY_MANAGEMENT
 
-	// ÔÚ¶ÑÉÏ´´½¨Ò»¸ö·ÅÖÃÐÍ£¨placed£©»º³åÇø×ÊÔ´£¬ÓÃÀ´ÌáÈ¡ GPU ÐéÄâµØÖ·¡ª¡ªÈç¹ûÎÒÃÇÕýÔÚ¸ú×ÙËùÓÐ·ÖÅäµÄ»°¡£
+	// åœ¨å †ä¸Šåˆ›å»ºä¸€ä¸ªæ”¾ç½®åž‹ï¼ˆplacedï¼‰ç¼“å†²åŒºèµ„æºï¼Œç”¨æ¥æå– GPU è™šæ‹Ÿåœ°å€â€”â€”å¦‚æžœæˆ‘ä»¬æ­£åœ¨è·Ÿè¸ªæ‰€æœ‰åˆ†é…çš„è¯ã€‚
 	D3D12Adapter* adapter = GetParentDevice()->GetParentAdapter();
 	if ((bForceGetGPUAddress || adapter->IsTrackingAllAllocations())
 		&& !(m_heapDesc.Flags & D3D12_HEAP_FLAG_DENY_BUFFERS)
@@ -123,13 +124,40 @@ D3D12Buffer::~D3D12Buffer()
 
 D3D12ResourceLocation::D3D12ResourceLocation(D3D12Device* Parent)
 	: D3D12DeviceChild(Parent)
+	, m_allocator(nullptr)
 {
+	Memory::MemZero(m_allocatorData);
 }
 
 D3D12ResourceLocation::~D3D12ResourceLocation()
 {
+	ReleaseResource();
 }
 
+void D3D12ResourceLocation::Clear()
+{
+	InternalClear<true>();
+}
+
+void D3D12ResourceLocation::TransferOwnership(D3D12ResourceLocation& destination, D3D12ResourceLocation& source)
+{
+	// ä¸ä¼šä¿ç•™ bTransient å­—æ®µã€‚
+	// check(!Destination.bTransient && !Source.bTransient);
+
+	// ä¿ç•™ owner å­—æ®µã€‚
+	D3D12BaseShaderResource* dstOwner = destination.m_owner;
+	D3D12BaseShaderResource* srcOwner = source.m_owner;
+
+	destination.Clear();
+	if (source.GetAllocatorType() == D3D12ResourceLocation::AT_Pool)
+	{
+
+	}
+	else
+	{
+		Memory::Memmove(&destination, &source, sizeof(D3D12ResourceLocation));
+	}
+}
 
 void D3D12Buffer::GetResourceDescAndAlignment(const RHIBufferCreateDesc& createDesc, D3D12_RESOURCE_DESC& resourceDesc, uint32_t& alignment)
 {
@@ -146,7 +174,7 @@ void D3D12Buffer::GetResourceDescAndAlignment(const RHIBufferCreateDesc& createD
 	resourceDesc.Layout = D3D12_TEXTURE_LAYOUT_ROW_MAJOR;
 	resourceDesc.Flags = D3D12_RESOURCE_FLAG_NONE;
 
-	// ½«´óÐ¡¶ÔÆëÎª16£¬ÒÔ±ãÔÚ½«ÔªËØÊýÁ¿³ýÒÔ4Ê±´´½¨RAW»º³åÇøÊÓÍ¼¶ø²»¶ªÊ§ÈÎºÎÊý¾Ý
+	// å°†å¤§å°å¯¹é½ä¸º16ï¼Œä»¥ä¾¿åœ¨å°†å…ƒç´ æ•°é‡é™¤ä»¥4æ—¶åˆ›å»ºRAWç¼“å†²åŒºè§†å›¾è€Œä¸ä¸¢å¤±ä»»ä½•æ•°æ®
 	resourceDesc.Width = Align(resourceDesc.Width, RHI_RAW_VIEW_ALIGNMENT);
 
 	if (EnumHasAnyFlags(createDesc.m_usage, EBufferUsageFlags::UnorderedAccess))	// UAV
@@ -156,7 +184,7 @@ void D3D12Buffer::GetResourceDescAndAlignment(const RHIBufferCreateDesc& createD
 
 	if (!EnumHasAnyFlags(createDesc.m_usage, EBufferUsageFlags::ShaderResource | EBufferUsageFlags::AccelerationStructure))
 	{
-		resourceDesc.Flags |= D3D12_RESOURCE_FLAG_DENY_SHADER_RESOURCE;	// ½ûÖ¹¸Ã×ÊÔ´±»´´½¨Îª×ÅÉ«Æ÷×ÊÔ´ÊÓÍ¼
+		resourceDesc.Flags |= D3D12_RESOURCE_FLAG_DENY_SHADER_RESOURCE;	// ç¦æ­¢è¯¥èµ„æºè¢«åˆ›å»ºä¸ºç€è‰²å™¨èµ„æºè§†å›¾
 	}
 
 	if (EnumHasAnyFlags(createDesc.m_usage, EBufferUsageFlags::DrawIndirect))
@@ -182,7 +210,7 @@ void D3D12Buffer::GetResourceDescAndAlignment(const RHIBufferCreateDesc& createD
 	}
 	else
 	{
-		// ½á¹¹»¯»º³åÇøºÍ·Ç×Ö½ÚµØÖ·»º³åÇøÐèÒª¶ÔÆëµ½Æä²½³¤£¬ÒÔÈ·±£ÄÜ¹»Í¨¹ýÔªËØÆ«ÒÆÁ¿ÕýÈ·µØ½øÐÐÑ°Ö·¡£
+		// ç»“æž„åŒ–ç¼“å†²åŒºå’Œéžå­—èŠ‚åœ°å€ç¼“å†²åŒºéœ€è¦å¯¹é½åˆ°å…¶æ­¥é•¿ï¼Œä»¥ç¡®ä¿èƒ½å¤Ÿé€šè¿‡å…ƒç´ åç§»é‡æ­£ç¡®åœ°è¿›è¡Œå¯»å€ã€‚
 		alignment = (createDesc.m_stride > 0) && (EnumHasAnyFlags(createDesc.m_usage, EBufferUsageFlags::StructuredBuffer) || !EnumHasAnyFlags(createDesc.m_usage, EBufferUsageFlags::ByteAddressBuffer | EBufferUsageFlags::DrawIndirect)) ?
 			LeastCommonMultiplier(createDesc.m_stride, RHI_RAW_VIEW_ALIGNMENT) : RHI_RAW_VIEW_ALIGNMENT;
 	}
