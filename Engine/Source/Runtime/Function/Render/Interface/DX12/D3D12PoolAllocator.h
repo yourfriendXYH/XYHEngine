@@ -1,19 +1,20 @@
-#pragma once
+﻿#pragma once
 #include <Common.h>
 #include <d3d12.h>
 #include <Runtime/Function/Render/Interface/RHIPoolAllocator.h>
 #include "D3D12Access.h"
+#include "D3D12Resources.h"
 
 NAMESPACE_XYH_BEGIN
 
 enum class EResourceAllocationStrategy
 {
-	// �˲���ʹ���ѷ�����Դ���ӵײ� ID3D12Heap ���ӷ��仺������
-	// �������ĺô��ǣ�ÿ��������������ӵ���Լ�����Դ״̬�����ҿ����������κλ�����һ��ʹ�á�
-	// �˲��Ե�ȱ���� API ���ƣ������ƽ���С��������Сǿ��Ϊ 64KB���Ӷ����·������ڲ���Ƭ�ϴ�
+	// 此策略使用已放置资源，从底层 ID3D12Heap 中子分配缓冲区。
+	// 这样做的好处是，每个缓冲区都可以拥有自己的资源状态，并且可以像其他任何缓冲区一样使用。
+	// 此策略的缺点是 API 限制，该限制将最小缓冲区大小强制为 64KB，从而导致分配器内部碎片较大。
 	kPlacedResource,
-	// ��һ�������Ǵӵ����󻺳������ֶ������ӷ��䣬�Ӷ��ɽ���������Ƚ��� 1 �ֽڡ����������ֲ��Խ����������ڴ�����ᱻ��Ϊֻ���Ļ�������������������������Ͷ��㻺��������
-	// ������Ϊ�ײ���Դһ��ֻ�ܴ���һ��״̬��
+	// 另一种做法是从单个大缓冲区中手动进行子分配，从而可将块分配粒度降至 1 字节。不过，这种策略仅真正适用于创建后会被视为只读的缓冲区（即大多数索引缓冲区和顶点缓冲区）。
+	// 这是因为底层资源一次只能处于一种状态。
 	kManualSubAllocation
 };
 
@@ -63,6 +64,8 @@ public:
 		ERHIPoolAllocationStrategy InPoolAllocationStrategy, 
 		uint16_t InOverFlowPoolsCount);
 	~D3D12PoolAllocator();
+
+	void TransferOwnership(D3D12ResourceLocation& InSource, D3D12ResourceLocation& InDest);
 };
 
 NAMESPACE_XYH_END

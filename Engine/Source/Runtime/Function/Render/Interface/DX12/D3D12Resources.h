@@ -1,14 +1,16 @@
 ﻿#pragma once
 #include <Common.h>
 #include <Runtime/Function/Render/Interface/RHIResources.h>
+#include <Runtime/Function/Render/Interface/RHIPoolAllocator.h>
 #include <d3d12.h>
 #include "D3D12Access.h"
 #include "D3D12RHICommon.h"
-#include "D3D12PoolAllocator.h"
 #include "D3D12Util.h"
 #include "D3D12CommandContext.h"
 
 NAMESPACE_XYH_BEGIN
+
+class D3D12PoolAllocator;
 
 template <typename T>
 constexpr T Align(T Val, uint64_t Alignment)
@@ -191,12 +193,13 @@ public:
 
 struct D3D12PoolAllocatorPrivateData
 {
-	RHIPoolAllocationData poolData;
-
+public:
 	void Init()
 	{
 		poolData.Reset();
 	}
+public:
+	RHIPoolAllocationData poolData;
 };
 
 class D3D12BaseShaderResource;
@@ -236,6 +239,7 @@ public:
 
 	void Clear();
 
+	// 转移所有权
 	static void TransferOwnership(D3D12ResourceLocation& destination, D3D12ResourceLocation& source);
 
 	void SetOwner(D3D12BaseShaderResource* inOwner) { m_owner = inOwner; };
@@ -259,16 +263,17 @@ public:
 	// Getters
 	ResourceLocationType GetType() const { return m_type; }
 	EAllocatorType GetAllocatorType() const { return m_allocatorType; }
-	D3D12BaseAllocatorType* GetAllocator() { /*check(AT_Default == AllocatorType);*/ return m_allocator; }
-	D3D12PoolAllocator* GetPoolAllocator() { /*check(AT_Pool == AllocatorType);*/ return m_poolAllocator; }
+	D3D12BaseAllocatorType* GetAllocator() { assert(AT_Default == m_allocatorType); return m_allocator; }
+	D3D12PoolAllocator* GetPoolAllocator() { assert(AT_Pool == m_allocatorType); return m_poolAllocator; }
 	D3D12Resource* GetResource() const { return m_underlyingResource; }
 	void* GetMappedBaseAddress() const { return m_mappedBaseAddress; }
 	D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddress() const { return m_GPUVirtualAddress; }
 	uint64_t GetOffsetFromBaseOfResource() const { return m_offsetFromBaseOfResource; }
 	uint64_t GetSize() const { return m_size; }
-	//D3D12BuddyAllocatorPrivateData& GetBuddyAllocatorPrivateData() { return m_allocatorData.BuddyAllocatorPrivateData; }
-	//D3D12PoolAllocatorPrivateData& GetPoolAllocatorPrivateData() { return m_allocatorData.PoolAllocatorPrivateData; }
+	D3D12BuddyAllocatorPrivateData& GetBuddyAllocatorPrivateData() { return m_allocatorData.BuddyAllocatorPrivateData; }
+	D3D12PoolAllocatorPrivateData& GetPoolAllocatorPrivateData() { return m_allocatorData.PoolAllocatorPrivateData; }
 
+	// 池分配专用的函数
 	bool OnAllocationMoved(D3D12ContextArray const& contexts, RHIPoolAllocationData* inNewData, ED3D12Access& outRHIAccess);
 	bool UnlockPoolData();
 
@@ -455,3 +460,4 @@ public:
 };
 
 NAMESPACE_XYH_END
+

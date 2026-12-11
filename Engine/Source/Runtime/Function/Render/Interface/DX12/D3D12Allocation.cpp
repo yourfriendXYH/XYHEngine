@@ -1,4 +1,4 @@
-#include "D3D12Allocation.h"
+﻿#include "D3D12Allocation.h"
 #include "D3D12Device.h"
 
 NAMESPACE_XYH_BEGIN
@@ -39,6 +39,72 @@ D3D12BuddyAllocator::D3D12BuddyAllocator(
 	, m_minBlockSize(inMinBlockSize)
 	, m_allocationStrategy(inAllocationStrategy)
 	, m_backingHeap(nullptr)
+{
+}
+
+bool D3D12BuddyAllocator::TryAllocate(uint32_t sizeInBytes, uint32_t alignment, D3D12ResourceLocation& resourceLocation)
+{
+	//FScopeLock Lock(&CS);
+	
+	if (CanAllocate(sizeInBytes, alignment))
+	{
+		Allocate(sizeInBytes, alignment, resourceLocation);
+		return true;
+	}
+	else
+	{
+		//INCREASE_ALLOC_COUNTER(FailedAllocationSpace, SizeInBytes);
+		return false;
+	}
+}
+
+void D3D12BuddyAllocator::Deallocate(D3D12ResourceLocation& resourceLocation)
+{
+}
+
+void D3D12BuddyAllocator::Initialize()
+{
+}
+
+void D3D12BuddyAllocator::Destroy()
+{
+}
+
+void D3D12BuddyAllocator::CleanUpAllocations()
+{
+}
+
+//void D3D12BuddyAllocator::DumpAllocatorStats(OutputDevice ar)
+//{
+//}
+
+void D3D12BuddyAllocator::UpdateMemoryStats(uint32_t& IOMemoryAllocated, uint32_t& IOMemoryUsed, uint32_t& IOMemoryFree, uint32_t& IOAlignmentWaste, uint32_t& IOAllocatedPageCount, uint32_t& IOFullPageCount)
+{
+}
+
+void D3D12BuddyAllocator::ReleaseAllResources()
+{
+}
+
+uint32_t D3D12BuddyAllocator::AllocateBlock(uint32_t order)
+{
+	return 0;
+}
+
+void D3D12BuddyAllocator::DeallocateBlock(uint32_t offset, uint32_t order)
+{
+}
+
+bool D3D12BuddyAllocator::CanAllocate(uint32_t size, uint32_t alignment)
+{
+	return false;
+}
+
+void D3D12BuddyAllocator::DeallocateInternal(RetiredBlock& Block)
+{
+}
+
+void D3D12BuddyAllocator::Allocate(uint32_t SizeInBytes, uint32_t Alignment, D3D12ResourceLocation& ResourceLocation)
 {
 }
 

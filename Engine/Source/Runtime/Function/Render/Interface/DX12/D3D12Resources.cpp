@@ -5,6 +5,7 @@
 #include "D3D12Device.h"
 #include "D3D12Util.h"
 #include "D3D12Adapter.h"
+#include "D3D12PoolAllocator.h"
 
 NAMESPACE_XYH_BEGIN
 
@@ -139,6 +140,30 @@ void D3D12ResourceLocation::Clear()
 	InternalClear<true>();
 }
 
+template void D3D12ResourceLocation::InternalClear<true>();
+template void D3D12ResourceLocation::InternalClear<false>();
+
+template<bool bReleaseResource>
+inline void D3D12ResourceLocation::InternalClear()
+{
+	if (bReleaseResource)
+	{
+		ReleaseResource();
+	}
+
+	// Reset members
+	m_type = ResourceLocationType::eUndefined;
+	m_underlyingResource = nullptr;
+	m_mappedBaseAddress = nullptr;
+	m_GPUVirtualAddress = 0;
+	m_size = 0;
+	m_offsetFromBaseOfResource = 0;
+	Memory::MemZero(m_allocatorData);
+
+	m_allocator = nullptr;
+	m_allocatorType = AT_Unknown;
+}
+
 void D3D12ResourceLocation::TransferOwnership(D3D12ResourceLocation& destination, D3D12ResourceLocation& source)
 {
 	// 不会保留 bTransient 字段。
@@ -151,12 +176,52 @@ void D3D12ResourceLocation::TransferOwnership(D3D12ResourceLocation& destination
 	destination.Clear();
 	if (source.GetAllocatorType() == D3D12ResourceLocation::AT_Pool)
 	{
-
+		source.GetPoolAllocator()->TransferOwnership(destination, source);
 	}
 	else
 	{
 		Memory::Memmove(&destination, &source, sizeof(D3D12ResourceLocation));
 	}
+
+//	// update tracked allocation
+//#if !PLATFORM_WINDOWS && ENABLE_LOW_LEVEL_MEM_TRACKER
+//	if (Source.GetType() == ResourceLocationType::eSubAllocation)
+//	{
+//		FLowLevelMemTracker::Get().OnLowLevelAllocMoved(ELLMTracker::Default, Destination.GetAddressForLLMTracking(), Source.GetAddressForLLMTracking());
+//	}
+//#endif
+
+	// 销毁源，但不触发任何资源销毁。
+	source.InternalClear<false>();
+
+	destination.m_owner = dstOwner;
+	destination.m_owner = srcOwner;
+}
+
+void D3D12ResourceLocation::SetResource(D3D12Resource* value)
+{
+	assert(m_underlyingResource == nullptr);
+
+	m_GPUVirtualAddress = value->GetGPUVirtualAddress();
+
+	m_underlyingResource = value;
+}
+
+bool D3D12ResourceLocation::OnAllocationMoved(D3D12ContextArray const& contexts, RHIPoolAllocationData* inNewData, ED3D12Access& outRHIAccess)
+{
+	RHIPoolAllocationData& allocationData = GetPoolAllocatorPrivateData().poolData;
+
+
+	return false;
+}
+
+bool D3D12ResourceLocation::UnlockPoolData()
+{
+	return false;
+}
+
+void D3D12ResourceLocation::ReleaseResource()
+{
 }
 
 void D3D12Buffer::GetResourceDescAndAlignment(const RHIBufferCreateDesc& createDesc, D3D12_RESOURCE_DESC& resourceDesc, uint32_t& alignment)
