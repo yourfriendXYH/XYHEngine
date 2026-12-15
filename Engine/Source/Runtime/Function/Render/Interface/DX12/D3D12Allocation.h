@@ -36,13 +36,13 @@ protected:
 
 	//FCriticalSection CS;	// 线程安全锁
 
-//#if defined(D3D12RHI_TRACK_DETAILED_STATS)
-//	uint32 SpaceAlignedUsed;
-//	uint32 SpaceActualUsed;
-//	uint32 NumBlocksInDeferredDeletionQueue;
-//	uint32 PeakUsage;
-//	uint32 FailedAllocationSpace;
-//#endif
+#if defined(D3D12RHI_TRACK_DETAILED_STATS)
+	uint32 SpaceAlignedUsed;
+	uint32 SpaceActualUsed;
+	uint32 NumBlocksInDeferredDeletionQueue;
+	uint32 PeakUsage;
+	uint32 FailedAllocationSpace;
+#endif
 };
 
 // 使用伙伴分配方法，从一段固定范围的地址中分配内存块。
@@ -50,6 +50,14 @@ protected:
 // 当某个块被释放时，如果它的邻居（伙伴）是相邻且空闲的，就会尝试将两者合并。
 // 基于微软（MSFT）billkris 的参考实现。
 // 不幸的是，API 把放置型 buffer 资源的最小尺寸限制为 64K。
+
+#if defined(D3D12RHI_TRACK_DETAILED_STATS)
+#define INCREASE_ALLOC_COUNTER(A, B) (A = A + B);
+#define DECREASE_ALLOC_COUNTER(A, B) (A = A - B);
+#else
+#define INCREASE_ALLOC_COUNTER(A, B)
+#define DECREASE_ALLOC_COUNTER(A, B)
+#endif
 
 class D3D12BuddyAllocator : public D3D12ResourceAllocator
 {

@@ -44,6 +44,7 @@ D3D12BuddyAllocator::D3D12BuddyAllocator(
 
 bool D3D12BuddyAllocator::TryAllocate(uint32_t sizeInBytes, uint32_t alignment, D3D12ResourceLocation& resourceLocation)
 {
+	// 多线程
 	//FScopeLock Lock(&CS);
 	
 	if (CanAllocate(sizeInBytes, alignment))
@@ -53,13 +54,20 @@ bool D3D12BuddyAllocator::TryAllocate(uint32_t sizeInBytes, uint32_t alignment, 
 	}
 	else
 	{
-		//INCREASE_ALLOC_COUNTER(FailedAllocationSpace, SizeInBytes);
+		INCREASE_ALLOC_COUNTER(FailedAllocationSpace, SizeInBytes);
 		return false;
 	}
 }
 
 void D3D12BuddyAllocator::Deallocate(D3D12ResourceLocation& resourceLocation)
 {
+	assert(IsOwner(resourceLocation));
+
+	// 多线程
+	//FScopeLock Lock(&CS);
+
+	ID3D12Fence* fence;
+	D3D12Adapter* adapter = GetParentDevice()->GetParentAdapter();
 }
 
 void D3D12BuddyAllocator::Initialize()
