@@ -1,5 +1,7 @@
 ﻿#include "D3D12Allocation.h"
 #include "D3D12Device.h"
+#include "D3D12Adapter.h"
+#include <Runtime/Core/Math/Math.h>
 
 NAMESPACE_XYH_BEGIN
 
@@ -68,10 +70,46 @@ void D3D12BuddyAllocator::Deallocate(D3D12ResourceLocation& resourceLocation)
 
 	ID3D12Fence* fence;
 	D3D12Adapter* adapter = GetParentDevice()->GetParentAdapter();
+	D3D12ManualFence& frameFence = adapter->GetFrameFence();
+
+	RetiredBlock& block = m_deferredDeletionQueue.emplace_back();
+	block.frameFence = frameFence.GetNextFenceToSignal();
+
+	D3D12BuddyAllocatorPrivateData& privateData = resourceLocation.GetBuddyAllocatorPrivateData();
+	block.data.order = privateData.order;
+	block.data.offset = privateData.offset;
+	block.allocationSize = resourceLocation.GetSize();
+
+	// 更新垃圾回收期间最后使用的帧围栏（frame fence）。
+	m_lastUsedFrameFence = std::max(m_lastUsedFrameFence, block.frameFence);
+
+	if (resourceLocation.GetResource()->IsPlacedResource())
+	{
+		block.placedResource = resourceLocation.GetResource();
+	}
+
+	INCREASE_ALLOC_COUNTER(NumBlocksInDeferredDeletionQueue, 1);
+
+//	// 跟踪该分配
+//#if !PLATFORM_WINDOWS
+//	// 注意：在 Windows 上禁用此 LLM 钩子，是因为 LLM 跟踪 d3d12 缓冲区的方式中存在一个变通方案。
+//	// LLM 在 UpdateBufferStats 函数中跟踪缓冲区数据，因为这是确保每当缓冲区被创建或释放时
+//	// 都能更新 LLM 的最简单位置。但不幸的是，有些缓冲区会从这个分配器分配，
+//	// 这意味着内存会被重复计算。因此，必须在此处禁用跟踪。
+//	// 这确实意味着通过此分配器的非缓冲区内存将不会被跟踪，所以这需要一个更好的解决方案。
+//	// 更详细的解释请参见 UpdateBufferStats。
+//	LLM_IF_ENABLED(FLowLevelMemTracker::Get().OnLowLevelFree(ELLMTracker::Default, ResourceLocation.GetAddressForLLMTracking()));
+//	{
+//		const uint32 AllocSize = uint32(OrderToUnitSize(Block.Data.Order) * MinBlockSize);
+//		LLM_SCOPED_PAUSE_TRACKING_WITH_ENUM_AND_AMOUNT_BYTAG(D3D12AllocatorUnused, int64(AllocSize), ELLMTracker::Default, ELLMAllocType::System);
+//	}
+//#endif
 }
 
 void D3D12BuddyAllocator::Initialize()
 {
+	D3D12Device* device = GetParentDevice();
+	D3D12Adapter* adapter = device->GetParentAdapter();
 }
 
 void D3D12BuddyAllocator::Destroy()

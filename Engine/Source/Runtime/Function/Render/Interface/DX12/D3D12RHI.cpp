@@ -2,6 +2,7 @@
 #include <Runtime/Function/Render/WindowSystem.h>
 #include <Runtime/Core/Macro.h>
 #include "D3D12Allocation.h"
+#include "Windows/WindowsD3D12Submission.h"
 
 #include "D3D12Util.h"
 
@@ -667,6 +668,10 @@ ST_RHITextureInitializer D3D12RHI::RHICreateTextureInitializer(const ST_RHITextu
 D3D12CommandContext* D3D12RHI::CreateCommandContext(D3D12Device* inParentDevice, ED3D12QueueType inQueueType, bool inIsDefaultContext)
 {
 	return new D3D12CommandContext(inParentDevice, inQueueType, inIsDefaultContext);
+}
+
+void D3D12RHI::SubmitPayloads(std::vector<D3D12Payload*>&& Payloads)
+{
 }
 
 D3D12Texture* D3D12RHI::Init2DRTImage(

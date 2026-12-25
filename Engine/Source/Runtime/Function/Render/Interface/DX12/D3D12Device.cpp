@@ -1,7 +1,11 @@
-#include "D3D12Device.h"
+﻿#include "D3D12Device.h"
 #include "D3D12RHI.h"
 
 NAMESPACE_XYH_BEGIN
+
+D3D12Queue::D3D12Queue(D3D12Device* Device, ED3D12QueueType QueueType, int32_t QueueIndex)
+{
+}
 
 D3D12Device::D3D12Device(RHIGPUMask inGPUMask, D3D12Adapter* inAdapter)
     : D3D12SingleNodeGPUObject(inGPUMask)
@@ -47,3 +51,4 @@ void D3D12Device::SetupAfterDeviceCreation()
 }
 
 NAMESPACE_XYH_END
+

@@ -116,7 +116,7 @@ private:
 		D3D12BuddyAllocatorPrivateData data;
 //#if defined(D3D12RHI_TRACK_DETAILED_STATS)
 //		// Actual size only used for tracking memory stats
-//		uint32 AllocationSize;
+		uint32_t allocationSize;
 //#endif
 	};
 

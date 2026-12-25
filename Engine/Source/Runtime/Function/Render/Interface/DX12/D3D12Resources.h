@@ -163,13 +163,15 @@ public:
 	D3D12_HEAP_TYPE GetHeapType() const { return m_heapType; }
 	D3D12_GPU_VIRTUAL_ADDRESS GetGPUVirtualAddress() const { return m_GPUVirtualAddress; }
 
+	inline bool IsPlacedResource() const { return m_heap.GetReference() != nullptr; }
+
 private:
 	ID3D12Resource* m_resource = nullptr;
 
 	D3D12_GPU_VIRTUAL_ADDRESS m_GPUVirtualAddress{};
 	void* m_resourceBaseAddress = nullptr;
 
-	D3D12Heap* m_heap = nullptr;
+	TRefCountPtr<D3D12Heap> m_heap = nullptr;
 
 	D3D12_HEAP_TYPE m_heapType;
 

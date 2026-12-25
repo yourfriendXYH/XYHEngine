@@ -1,9 +1,10 @@
-#pragma once
+Ôªø#pragma once
 #include <Common.h>
 #include <d3d12.h>
 #include <array>
 #include <memory>
 #include <dxgi1_4.h>
+#include "D3D12DirectCommandListManager.h"
 
 NAMESPACE_XYH_BEGIN
 
@@ -28,17 +29,35 @@ public:
 
 	bool IsTrackingAllAllocations() const { return m_bTrackAllAllocation; }
 
+	inline D3D12ManualFence& GetFrameFence()
+	{
+		assert(m_frameFence);
+		return *m_frameFence;
+	}
+
+	// TODO
+	//TConstArrayView<FD3D12Device*> GetDevices() const
+	//{
+	//	return MakeArrayView(Devices.GetData(), GNumExplicitGPUsForRendering);
+	//}
+	const std::array<D3D12Device*, 1>& GetDevices() const
+	{
+		return m_devices;
+	}
+
 protected:
 	UINT m_dxgiFactoryFlag = 0u;
 	IDXGIFactory4* m_dxgiFactory = nullptr;	// DXGI
 
-	IDXGIAdapter1* m_dxgiAdapter = nullptr;	// œ‘ø®Ω”ø⁄
+	IDXGIAdapter1* m_dxgiAdapter = nullptr;	// ÊòæÂç°Êé•Âè£
 
 	ID3D12Device* m_rootDevice = nullptr;
 
 	bool m_bTrackAllAllocation = false;
 	
 	std::array<D3D12Device*, 1> m_devices;
+
+	std::unique_ptr<D3D12ManualFence> m_frameFence;
 
 private:
 

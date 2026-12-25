@@ -19,6 +19,7 @@
 NAMESPACE_XYH_BEGIN
 
 class D3D12Buffer;
+struct D3D12Payload;
 
 class D3D12RHI final : public RHI
 {
@@ -331,6 +332,8 @@ public:
 	[[nodiscard]] virtual ST_RHITextureInitializer RHICreateTextureInitializer(/*FRHICommandListBase& RHICmdList, */const ST_RHITextureCreateDesc& CreateDesc) override;	// Texture 创建
 
 	virtual D3D12CommandContext* CreateCommandContext(D3D12Device* inParentDevice, ED3D12QueueType inQueueType, bool inIsDefaultContext);
+
+	void SubmitPayloads(std::vector<D3D12Payload*>&& Payloads);
 
 private:
 

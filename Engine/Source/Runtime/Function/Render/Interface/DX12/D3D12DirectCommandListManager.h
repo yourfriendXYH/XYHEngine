@@ -11,23 +11,20 @@ class D3D12Queue;
 class D3D12ManualFence final
 {
 public:
-	D3D12ManualFence(D3D12ManualFence const&) = delete;
-	D3D12ManualFence(D3D12ManualFence&&) = delete;
+	D3D12ManualFence(D3D12Adapter* inParent);
 
-	D3D12ManualFence(D3D12Adapter* InParent);
-
-	// Returned the fence value which has been signaled by the GPU.
-	// If bUpdateCachedFenceValue is false, only the cached value is returned.
-	// Otherwise, the latest fence value is queried from the driver, and the cached value is updated.
+	// 返回已被 GPU 发出信号的 fence 值。
+	// 如果 bUpdateCachedFenceValue 为 false，则只返回缓存值。
+	// 否则，从驱动程序查询最新的 fence 值，并更新缓存值。
 	uint64_t GetCompletedFenceValue(bool bUpdateCachedFenceValue);
 
-	// Determines if the given fence value has been signaled on the GPU.
+	// 判断给定的围栏值是否已在 GPU 上发出信号。
 	bool IsFenceComplete(uint64_t fenceValue, bool bUpdateCachedFenceValue)
 	{
 		return GetCompletedFenceValue(bUpdateCachedFenceValue) >= fenceValue;
 	}
 
-	// Returns the next value to be signaled.
+	// 返回下一个将要发出（通知）的值。
 	uint64_t GetNextFenceToSignal() const
 	{
 		//return NextFenceValueTOP.GetValue() + 1;
@@ -36,6 +33,10 @@ public:
 
 	void AdvanceTOP();
 	void AdvanceBOP();
+
+private:
+	D3D12ManualFence(D3D12ManualFence const&) = delete;
+	D3D12ManualFence(D3D12ManualFence&&) = delete;
 
 public:
 	D3D12Adapter* const m_parent;

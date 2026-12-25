@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <Common.h>
 #include <d3d12.h>
 #include <stack>
@@ -17,12 +17,17 @@ class D3D12AdapterChild;
 class D3D12Queue final
 {
 public:
+	D3D12Queue() = default;
+	D3D12Queue(D3D12Device* Device, ED3D12QueueType QueueType, int32_t QueueIndex);
+public:
 	struct
 	{
-		std::stack<D3D12ContextCommon*> contexts;	// ·ÇÄ¬ÈÏ
+		std::stack<D3D12ContextCommon*> contexts;	// éé»˜è®¤
 
 		
 	}m_objectPool;
+
+
 
 };
 
@@ -51,7 +56,7 @@ public:
 	void SetupAfterDeviceCreation();
 
 private:
-	D3D12CommandContext* m_immediateCommandContext = nullptr;	// ¼´Ê±ÃüÁîÉÏÏÂÎÄ£¨Ä¬ÈÏÉÏÏÂÎÄ£©
+	D3D12CommandContext* m_immediateCommandContext = nullptr;	// å³æ—¶å‘½ä»¤ä¸Šä¸‹æ–‡ï¼ˆé»˜è®¤ä¸Šä¸‹æ–‡ï¼‰
 
 	std::array<D3D12Queue, (uint32_t)ED3D12QueueType::Count> m_queues;
 };
