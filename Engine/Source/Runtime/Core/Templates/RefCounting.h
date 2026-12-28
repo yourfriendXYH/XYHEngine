@@ -1,4 +1,5 @@
-﻿#include <Common.h>
+﻿#pragma once
+#include <Common.h>
 
 NAMESPACE_XYH_BEGIN
 

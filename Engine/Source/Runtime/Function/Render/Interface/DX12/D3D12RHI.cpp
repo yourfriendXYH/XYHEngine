@@ -720,7 +720,7 @@ D3D12Texture* D3D12RHI::Init2DRTImage(
 	texture->m_resourceDimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
 	texture->SetSRV2DDesc(inSRVFormat);
 	texture->SetRW2DDesc(inRTVFormat);
-	return nullptr;
+	return texture;
 }
 
 void D3D12RHI::CreateShaderFromFile(LPCTSTR shaderFilePath, const char* mainFunctionName, const char* target, D3D12_SHADER_BYTECODE* pShader)

@@ -1,4 +1,4 @@
-#include "PreZ.h"
+ï»¿#include "PreZ.h"
 #include <Runtime/Function/Render/RenderPass.h>
 #include <Runtime/Function/Render/Interface/DX12/D3D12RHI.h>
 #include <Runtime/Function/Render/Interface/DX12/D3D12Util.h>
@@ -10,7 +10,7 @@ static RenderPass* sPreZPass = nullptr;
 static D3D12_VERTEX_BUFFER_VIEW sVBO;
 static D3D12_INDEX_BUFFER_VIEW sIBO;
 
-void InitPreZPass(std::shared_ptr<RHI> inRHI, RHIBuffer* inPositionBuffer, RHIBuffer* inAttributeBuffer, RHIBuffer* inIndexBuffer, RHITexture* inDSRT)
+void InitPreZPass(std::shared_ptr<RHI> inRHI, RHIBuffer* inGlobalConstantsBuffer, RHIBuffer* inPositionBuffer, RHIBuffer* inAttributeBuffer, RHIBuffer* inIndexBuffer, RHITexture* inDSRT)
 {
     sVBO = {};
     sVBO.BufferLocation = ((D3D12Buffer*)inPositionBuffer)->m_resource->GetGPUVirtualAddress();
@@ -23,8 +23,7 @@ void InitPreZPass(std::shared_ptr<RHI> inRHI, RHIBuffer* inPositionBuffer, RHIBu
     sIBO.SizeInBytes = ((D3D12Buffer*)inIndexBuffer)->m_resource->GetDesc().Width;
 
 	RenderPass* renderPass = new RenderPass(inRHI, ERenderPassType::ERPT_GRAPHICS, "PreZ");
-	RHIBuffer* globalConstantBuffer = nullptr;
-	renderPass->AddConstantBuffer(0, globalConstantBuffer, D3D12_SHADER_VISIBILITY_PIXEL, true);
+	renderPass->AddConstantBuffer(0, inGlobalConstantsBuffer, D3D12_SHADER_VISIBILITY_PIXEL, true);
 	renderPass->SetDSRT(inDSRT);
 	renderPass->InitRootSignature();
 	sPreZPass = renderPass;
@@ -96,7 +95,7 @@ void ExecutePreZPass(std::shared_ptr<RHI> inRHI)
 
     D3D12_CPU_DESCRIPTOR_HANDLE cpuDescriptorHandleDSRT = sPreZPass->m_DSVDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
     d3d12RHI->GetGraphicsCommandList()->OMSetRenderTargets(0, nullptr, FALSE, &cpuDescriptorHandleDSRT);
-    d3d12RHI->GetGraphicsCommandList()->ClearDepthStencilView(cpuDescriptorHandleDSRT, D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, 0.0f, 0, 0, nullptr); // reverse-ZÓÃ0Çå³ýÉî¶È
+    d3d12RHI->GetGraphicsCommandList()->ClearDepthStencilView(cpuDescriptorHandleDSRT, D3D12_CLEAR_FLAG_DEPTH | D3D12_CLEAR_FLAG_STENCIL, 0.0f, 0, 0, nullptr); // reverse-Zç”¨0æ¸…é™¤æ·±åº¦
 
     d3d12RHI->GetGraphicsCommandList()->SetGraphicsRootSignature(sPreZPass->m_rootSignature);
     d3d12RHI->GetGraphicsCommandList()->SetPipelineState(sPreZPass->m_PSO);

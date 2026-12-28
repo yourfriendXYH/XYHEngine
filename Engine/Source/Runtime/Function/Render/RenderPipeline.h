@@ -21,6 +21,10 @@ public:
 	void SetAxisVisibleState(bool state);	// 设置坐标轴可见状态
 
 	void SetSelectedAxis(size_t selectedAxis);	// 设置选中的坐标轴
+
+private:
+
+	std::unique_ptr<RenderPassBase> m_lumenRenderPass;
 };
 
 NAMESPACE_XYH_END

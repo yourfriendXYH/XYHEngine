@@ -14,6 +14,7 @@
 #include "Interface/DX12/D3D12RHI.h"
 #include "RenderResource.h"
 #include "Runtime/Function/GlobalContext.h"
+#include "Passes/LumenRenderPass.h"
 
 #include "Passes/TestPass.h"
 
@@ -127,6 +128,11 @@ void RenderPipeline::Initialize(ST_RenderPipelineInitInfo initInfo)
 
 
 	gSRTest = new SoftwareRasterizationTest(initInfo.m_pWindowSystem.get());
+
+	m_lumenRenderPass = std::make_unique<LumenRenderPass>();
+	m_lumenRenderPass->SetCommonInfo(passCommonInfo);
+	ST_RenderPassInitInfo lumenPassInitInfo;
+	m_lumenRenderPass->Initialize(&lumenPassInitInfo);
 
 }
 
@@ -244,6 +250,9 @@ void RenderPipeline::DeferredRender(std::shared_ptr<RHI> pRHI, std::shared_ptr<R
 	//pTestPass->Draw();
 
 	gSRTest->RenderOneFrame(pVulkanResource);
+
+	LumenRenderPass* lumenPass = static_cast<LumenRenderPass*>(m_lumenRenderPass.get());
+	lumenPass->Draw();
 
 	//pRHI->SubmitRendering(std::bind(&RenderPipeline::PassUpdateAfterRecreateSwapchain, this));
 

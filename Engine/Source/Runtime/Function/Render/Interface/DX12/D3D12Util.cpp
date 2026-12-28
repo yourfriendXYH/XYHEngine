@@ -1,4 +1,4 @@
-#include "D3D12Util.h"
+ï»¿#include "D3D12Util.h"
 
 NAMESPACE_XYH_BEGIN
 
@@ -28,7 +28,7 @@ void D3D12Util::CreateResource(
 	D3D12_CLEAR_VALUE* pClearValue)
 {
 	D3D12_HEAP_PROPERTIES heapProperties{};
-	heapProperties.Type = heapType;	// ÄÚ´æ·ÅµÄÎ»ÖÃ
+	heapProperties.Type = heapType;	// å†…å­˜æ”¾çš„ä½ç½®
 
 	D3D12_RESOURCE_DESC resourceDesc{};
 	resourceDesc.Dimension = dimension;
@@ -40,8 +40,8 @@ void D3D12Util::CreateResource(
 	resourceDesc.Format = format;
 	resourceDesc.SampleDesc.Count = 1;
 	resourceDesc.SampleDesc.Quality = 0;
-	resourceDesc.Layout = layout;	// ÄÃÈ¥¸ÉÂï
-	resourceDesc.Flags = flags;	// ÓÃÍ¾
+	resourceDesc.Layout = layout;	// æ‹¿å»å¹²å˜›
+	resourceDesc.Flags = flags;	// ç”¨é€”
 
 	pDevice->CreateCommittedResource(
 		&heapProperties,
@@ -92,7 +92,7 @@ ID3D12Resource* D3D12Util::CreateBufferObject(ID3D12GraphicsCommandList* pComman
 		nullptr
 	);
 
-	// Ğ´ÈëÊı¾İ
+	// å†™å…¥æ•°æ®
 	D3D12_RESOURCE_DESC desc = pBufferObject->GetDesc();
 	UINT64 totalBytes = 0;
 	UINT64 rowSizeInBytes = 0;
@@ -304,16 +304,16 @@ D3D12_RESOURCE_STATES D3D12Util::GetD3D12ResourceState(ED3D12Access InD3D12Acces
 
 void StaticMeshComponent::InitFromFile(ID3D12GraphicsCommandList* pCommandList, ID3D12Device* pDevice, const char* filePath)
 {
-	// windows¶ÁÈ¡ÎÄ¼ş
+	// windowsè¯»å–æ–‡ä»¶
 	FILE* pFile = nullptr;
 	errno_t error = fopen_s(&pFile, filePath, "rb");
 	if (error == 0)
 	{
 		int tempCount = 0;
-		// ¶¥µãÊıÁ¿
+		// é¡¶ç‚¹æ•°é‡
 		fread(&tempCount, 4, 1, pFile);
 		m_vertexCount = tempCount;
-		// ¶¥µãÊı¾İ
+		// é¡¶ç‚¹æ•°æ®
 		m_vertexData = new ST_StaticMeshComponentVertexData[m_vertexCount];
 		fread(m_vertexData, 1, sizeof(ST_StaticMeshComponentVertexData) * m_vertexCount, pFile);
 		// vbo
@@ -330,23 +330,23 @@ void StaticMeshComponent::InitFromFile(ID3D12GraphicsCommandList* pCommandList, 
 			m_vboView.SizeInBytes = GetVertexDataSize();
 			m_vboView.StrideInBytes = OnceVertexDataSize();
 		}
-		// Ë÷ÒıÊı¾İ
+		// ç´¢å¼•æ•°æ®
 		while (!feof(pFile))
 		{
-			// Ãû×Ö³¤¶È
+			// åå­—é•¿åº¦
 			fread(&tempCount, 4, 1, pFile);
 			if (feof(pFile))
 			{
 				break;
 			}
-			// Ãû×Ö
+			// åå­—
 			char name[256] = { 0 };
 			fread(&name, 1, tempCount, pFile);
-			// Ë÷ÒıÊıÁ¿
+			// ç´¢å¼•æ•°é‡
 			fread(&tempCount, 4, 1, pFile);
 			SubMesh* pSubMesh = new SubMesh;
 			pSubMesh->m_indexCount = tempCount;
-			// Ë÷ÒıÊı¾İ
+			// ç´¢å¼•æ•°æ®
 			unsigned int* indices = new unsigned int[tempCount];
 			fread(indices, 1, sizeof(unsigned int) * tempCount, pFile);
 			for (size_t i = 0; i < tempCount; i++)
@@ -372,7 +372,7 @@ void StaticMeshComponent::InitFromFile(ID3D12GraphicsCommandList* pCommandList, 
 
 			delete[] indices;
 		}
-		// ¹Ø±Õ¶ÁÈ¡
+		// å…³é—­è¯»å–
 		fclose(pFile);
 	}
 

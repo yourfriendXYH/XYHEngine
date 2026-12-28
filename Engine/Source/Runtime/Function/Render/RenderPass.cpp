@@ -269,7 +269,7 @@ void RenderPass::SetDSRT(RHITexture* inDSRT, D3D12_DSV_FLAGS inFlags)
 		d3d12RHI->GetDevice()->CreateDescriptorHeap(&descriptorHeapDesc, IID_PPV_ARGS(&m_DSVDescriptorHeap));
 
 		D3D12_DEPTH_STENCIL_VIEW_DESC DSViewDesc{};
-		DSViewDesc.Format = ((D3D12Texture*)inDSRT)->m_format;
+		DSViewDesc.Format = ((D3D12Texture*)inDSRT)->m_DSVFormat;
 		DSViewDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
 		DSViewDesc.Flags = inFlags;
 		D3D12_CPU_DESCRIPTOR_HANDLE descriptorHeapHandle = m_DSVDescriptorHeap->GetCPUDescriptorHandleForHeapStart();

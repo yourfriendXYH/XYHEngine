@@ -322,7 +322,6 @@ public:
 		int inMipLevelCount = 1);
 
 	// 抄UE5.8的代码
-
 	static D3D12RHI* GetD3DRHI() { return s_singleD3DRHI; }
 
 	D3D12Adapter& GetAdapter() { return *m_chosenAdapter; }

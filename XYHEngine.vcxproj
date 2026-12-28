@@ -61,10 +61,12 @@
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\CombineUIPass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\DirectionalLightPass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\FXAAPass.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\LumenRenderPass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\MainCameraPass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\ParticlePass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\PickPass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\PointLightPass.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\PreZ.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\TestPass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\ToneMappingPass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\UIPass.cpp" />
@@ -81,7 +83,6 @@
     <ClCompile Include="Engine\Source\Runtime\Function\Render\RenderSystem.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\SoftwareRasterizationTest.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\WindowSystem.cpp" />
-    <ClCompile Include="Engine\Source\Runtime\LumenTest\PreZ.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Resource\AssetManager.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Resource\ConfigManager.cpp" />
   </ItemGroup>
@@ -162,10 +163,12 @@
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\CombineUIPass.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\DirectionalLightPass.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\FXAAPass.h" />
+    <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\LumenRenderPass.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\MainCameraPass.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\ParticlePass.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\PickPass.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\PointLightPass.h" />
+    <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\PreZ.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\TestPass.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\ToneMappingPass.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\UIPass.h" />
@@ -188,7 +191,6 @@
     <ClInclude Include="Engine\Source\Runtime\Function\Render\RenderType.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\SoftwareRasterizationTest.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\WindowSystem.h" />
-    <ClInclude Include="Engine\Source\Runtime\LumenTest\PreZ.h" />
     <ClInclude Include="Engine\Source\Runtime\Resource\AssetManager.h" />
     <ClInclude Include="Engine\Source\Runtime\Resource\ConfigManager.h" />
     <ClInclude Include="Engine\Source\Runtime\Resource\ResourceType\Data\CameraConfig.h" />

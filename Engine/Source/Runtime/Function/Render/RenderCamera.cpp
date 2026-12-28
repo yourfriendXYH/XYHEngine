@@ -1,10 +1,10 @@
-#include "RenderCamera.h"
+ï»¿#include "RenderCamera.h"
 
 NAMESPACE_XYH_BEGIN
 
 void RenderCamera::SetCurrentCameraType(ERenderCameraType type)
 {
-	std::lock_guard<std::mutex> lockGuard(m_viewMatrixMutex);	// Ëø¶¨ÊÓÍ¼¾ØÕó»¥³âÁ¿
+	std::lock_guard<std::mutex> lockGuard(m_viewMatrixMutex);	// é”å®šè§†å›¾çŸ©é˜µäº’æ–¥é‡
 
 	m_currentCameraType = type;
 }
@@ -15,9 +15,9 @@ void RenderCamera::SetMainViewMatrix(const Matrix4x4& viewMatrix, ERenderCameraT
 
 	m_currentCameraType = type;
 
-	m_viewMatrices[MAIN_VIEW_MATRIX_INDEX] = viewMatrix;	// ÉèÖÃÖ÷ÊÓ¿Ú¾ØÕó
+	m_viewMatrices[MAIN_VIEW_MATRIX_INDEX] = viewMatrix;	// è®¾ç½®ä¸»è§†å£çŸ©é˜µ
 
-	// ¼ÆËãÏà»úÎ»ÖÃ
+	// è®¡ç®—ç›¸æœºä½ç½®
 	Vector3 s = Vector3(viewMatrix[0][0], viewMatrix[0][1], viewMatrix[0][2]);
 	Vector3 u = Vector3(viewMatrix[1][0], viewMatrix[1][1], viewMatrix[1][2]);
 	Vector3 f = Vector3(-viewMatrix[2][0], -viewMatrix[2][1], -viewMatrix[2][2]);
@@ -26,57 +26,57 @@ void RenderCamera::SetMainViewMatrix(const Matrix4x4& viewMatrix, ERenderCameraT
 
 void RenderCamera::Move(Vector3 delta)
 {
-	m_position += delta;	// ¸üĞÂÏà»úÎ»ÖÃ
+	m_position += delta;	// æ›´æ–°ç›¸æœºä½ç½®
 }
 
 void RenderCamera::Rotate(Vector2 delta)
 {
-	//ÈÆx£¬ yÖáĞı×ª
+	//ç»•xï¼Œ yè½´æ—‹è½¬
 	delta = Vector2(Radian(Degree(delta.x)).valueRadians(), Radian(Degree(delta.y)).valueRadians());
 
-	// ÏŞÖÆpitch
+	// é™åˆ¶pitch
 	float dot = m_upAxis.dotProduct(Forward());
 	if ((dot < -0.99f && delta.x > 0.0f) || (dot > 0.99f && delta.x < 0.0f))
 	{
-		delta.x = 0.0f;	// ÏŞÖÆÈÆxÖáĞı×ª
+		delta.x = 0.0f;	// é™åˆ¶ç»•xè½´æ—‹è½¬
 	}
 
-	//¸©ÑöÏà¶ÔÓÚµ±Ç°µÄºáÏòĞı×ª
-	//Æ«º½¶ÀÁ¢·¢Éú
-	//·ÀÖ¹¹ö¶¯
+	//ä¿¯ä»°ç›¸å¯¹äºå½“å‰çš„æ¨ªå‘æ—‹è½¬
+	//åèˆªç‹¬ç«‹å‘ç”Ÿ
+	//é˜²æ­¢æ»šåŠ¨
 	Quaternion pitch, yaw;
-	pitch.fromAngleAxis(Radian(delta.x), s_X);	// ÈÆÓÒÖáĞı×ª
-	yaw.fromAngleAxis(Radian(delta.y), s_Z);	// ÈÆÉÏÖáĞı×ª
+	pitch.fromAngleAxis(Radian(delta.x), s_X);	// ç»•å³è½´æ—‹è½¬
+	yaw.fromAngleAxis(Radian(delta.y), s_Z);	// ç»•ä¸Šè½´æ—‹è½¬
 
-	m_rotation = pitch * m_rotation * yaw;	// ¸üĞÂÏà»úĞı×ª
+	m_rotation = pitch * m_rotation * yaw;	// æ›´æ–°ç›¸æœºæ—‹è½¬
 
-	m_inverseRotation = m_rotation.conjugate();	// ¸üĞÂÏà»úÄæĞı×ª
+	m_inverseRotation = m_rotation.conjugate();	// æ›´æ–°ç›¸æœºé€†æ—‹è½¬
 }
 
 void RenderCamera::Zoom(float offset)
 {
-	// ·Å´óËõĞ¡ÊÓÒ°
+	// æ”¾å¤§ç¼©å°è§†é‡
 	m_fovX = Math::clamp(m_fovX - offset, MIN_FOV, MAX_FOV);
 }
 
 void RenderCamera::LookAt(const Vector3& position, const Vector3& target, const Vector3& up)
 {
-	m_position = position;	// ÉèÖÃÏà»úÎ»ÖÃ
+	m_position = position;	// è®¾ç½®ç›¸æœºä½ç½®
 
-	// Ä£ĞÍĞı×ª
-	// ½«ÏòÁ¿Ó³Éäµ½Ïà»ú¿Õ¼ä£¨x, y, z£©
-	Vector3 forward = (target - position).normalisedCopy();	// ¼ÆËãÇ°·½Ïò, Ïà»úÇ°·½Ïò
-	m_rotation = forward.getRotationTo(s_Y);	// ¼ÆËãÏà»úĞı×ª
+	// æ¨¡å‹æ—‹è½¬
+	// å°†å‘é‡æ˜ å°„åˆ°ç›¸æœºç©ºé—´ï¼ˆx, y, zï¼‰
+	Vector3 forward = (target - position).normalisedCopy();	// è®¡ç®—å‰æ–¹å‘, ç›¸æœºå‰æ–¹å‘
+	m_rotation = forward.getRotationTo(s_Y);	// è®¡ç®—ç›¸æœºæ—‹è½¬
 
-	Vector3 right = forward.crossProduct(up.normalisedCopy()).normalisedCopy();	// ¼ÆËãÓÒ·½Ïò
-	Vector3 orthogonalUp = right.crossProduct(forward);	// ¼ÆËãÕı½»ÉÏ·½Ïò
+	Vector3 right = forward.crossProduct(up.normalisedCopy()).normalisedCopy();	// è®¡ç®—å³æ–¹å‘
+	Vector3 orthogonalUp = right.crossProduct(forward);	// è®¡ç®—æ­£äº¤ä¸Šæ–¹å‘
 
-	Quaternion upRotation = (m_rotation * orthogonalUp).getRotationTo(s_Z);	// ¼ÆËãYawĞı×ª
+	Quaternion upRotation = (m_rotation * orthogonalUp).getRotationTo(s_Z);	// è®¡ç®—Yawæ—‹è½¬
 
 	m_rotation = Quaternion(upRotation) * m_rotation;
 
-	//Ä£ĞÍĞı×ªµÄÄæ
-	//½«Ïà»ú¿Õ¼äÊ¸Á¿Ó³Éäµ½Ä£ĞÍÊ¸Á¿
+	//æ¨¡å‹æ—‹è½¬çš„é€†
+	//å°†ç›¸æœºç©ºé—´çŸ¢é‡æ˜ å°„åˆ°æ¨¡å‹çŸ¢é‡
 	m_inverseRotation = m_rotation.conjugate();
 }
 
@@ -88,7 +88,7 @@ void RenderCamera::SetAspectRatio(float aspectRatio)
 	// 1 / tan(fovy * 0.5) = aspect / tan(fovx * 0.5)
 	// tan(fovy * 0.5) = tan(fovx * 0.5) / aspect
 
-	// ¼ÆËãfovY
+	// è®¡ç®—fovY
 	m_fovY = Radian(Math::atan(Math::tan(Radian(Degree(m_fovX) * 0.5f)) / m_aspectRatio) * 2.0f).valueDegrees();
 }
 
@@ -99,19 +99,19 @@ void RenderCamera::SetFovX(float fovX)
 
 Matrix4x4 RenderCamera::GetViewMatrix()
 {
-	// »ñÈ¡ÊÓÍ¼¾ØÕó
+	// è·å–è§†å›¾çŸ©é˜µ
 	std::lock_guard<std::mutex> lockGuard(m_viewMatrixMutex);
 	auto viewMatrix = Matrix4x4::IDENTITY;
 	switch (m_currentCameraType)
 	{
 	case XYH::ERenderCameraType::Editor:
 	{
-		viewMatrix = Math::makeLookAtMatrix(Position(), Position() + Forward(), Up());	// »ñÈ¡±à¼­Æ÷ÊÓÍ¼¾ØÕó
+		viewMatrix = Math::makeLookAtMatrix(Position(), Position() + Forward(), Up());	// è·å–ç¼–è¾‘å™¨è§†å›¾çŸ©é˜µ
 	}
 	break;
 	case XYH::ERenderCameraType::Motor:
 	{
-		viewMatrix = m_viewMatrices[MAIN_VIEW_MATRIX_INDEX];	// »ñÈ¡Ö÷ÊÓ¿Ú¾ØÕó
+		viewMatrix = m_viewMatrices[MAIN_VIEW_MATRIX_INDEX];	// è·å–ä¸»è§†å£çŸ©é˜µ
 	}
 	break;
 	default:
@@ -131,9 +131,9 @@ Matrix4x4 RenderCamera::GetViewMatrixWithoutTranslate()
 
 Matrix4x4 RenderCamera::GetPersProjMatrix() const
 {
-	// ¼ÆËãÍ¸ÊÓÍ¶Ó°¾ØÕó
+	// è®¡ç®—é€è§†æŠ•å½±çŸ©é˜µ
 	Matrix4x4 fixMat(1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
-	Matrix4x4 projMat = fixMat * Math::makePerspectiveMatrix(Radian(Degree(m_fovY)), m_aspectRatio, m_zNear, m_zFar);
+	Matrix4x4 projMat = fixMat * Math::makePerspectiveMatrixRS(Radian(Degree(m_fovY)), m_aspectRatio, m_zNear, m_zFar);
 
 	return projMat;
 }

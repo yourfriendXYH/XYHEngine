@@ -1,4 +1,4 @@
-#pragma once
+﻿#pragma once
 #include <Common.h>
 #include <d3d12.h>
 
@@ -12,7 +12,8 @@ struct D3D12ShaderData
 
 	D3D12_SHADER_BYTECODE GetShaderBytecode()
 	{
-		return D3D12_SHADER_BYTECODE{ m_shaderBuffer->GetBufferPointer(), m_shaderBuffer ->GetBufferSize() };
+		//return D3D12_SHADER_BYTECODE{ m_shaderBuffer->GetBufferPointer(), m_shaderBuffer ->GetBufferSize() };
+		return D3D12_SHADER_BYTECODE{ m_code.data(), m_code .size()};
 	}
 };
 

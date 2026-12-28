@@ -1,5 +1,7 @@
 ﻿#pragma once
 #include <Common.h>
+#include <atomic>
+#include <Runtime/Core/Templates/RefCounting.h>
 #include <Runtime/Function/Render/Interface/RHIResources.h>
 #include <Runtime/Function/Render/Interface/RHIPoolAllocator.h>
 #include <d3d12.h>
@@ -38,6 +40,17 @@ public:
 	void DisallowTrackingResidency(); // Part of workaround for UE-174791 and UE-202367
 
 	void DeferDelete();
+	uint32_t AddRef() { return ++m_numRefs; }
+	uint32_t Release()
+	{
+		uint32_t Refs = --m_numRefs;
+		if (Refs == 0)
+		{
+			DeferDelete();
+		}
+		return Refs;
+	}
+	uint32_t GetRefCount() const { return m_numRefs; }
 
 	inline std::string GetName() const { return m_heapName; }
 	inline D3D12_HEAP_DESC GetHeapDesc() const { return m_heapDesc; }
@@ -73,13 +86,14 @@ private:
 	HeapId m_traceHeapId;
 	HeapId m_traceParentHeapId;
 	bool m_bIsTransient = false; // Whether this is a transient heap
+	std::atomic<uint32_t> m_numRefs{ 0 };
 	//bool m_bRequiresResidencyTracking = bool(ENABLE_RESIDENCY_MANAGEMENT);
 };
 
 class D3D12Resource
 {
 public:
-	D3D12Resource() {}
+	D3D12Resource(D3D12Heap* inHeap);
 	~D3D12Resource() {}
 
 	struct FD3D12ResourceTypeHelper
@@ -171,7 +185,7 @@ private:
 	D3D12_GPU_VIRTUAL_ADDRESS m_GPUVirtualAddress{};
 	void* m_resourceBaseAddress = nullptr;
 
-	TRefCountPtr<D3D12Heap> m_heap = nullptr;
+	TRefCountPtr<D3D12Heap> m_heap;
 
 	D3D12_HEAP_TYPE m_heapType;
 

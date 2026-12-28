@@ -118,6 +118,12 @@ void D3D12Heap::DeferDelete()
 	//FD3D12DynamicRHI::GetD3DRHI()->DeferredDelete(this);
 }
 
+
+D3D12Resource::D3D12Resource(D3D12Heap* inHeap)
+	: m_heap(inHeap)
+{
+}
+
 D3D12Buffer::~D3D12Buffer()
 {
 }
