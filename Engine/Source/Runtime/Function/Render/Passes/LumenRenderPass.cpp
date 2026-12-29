@@ -16,7 +16,6 @@ void LumenRenderPass::Initialize(const ST_RenderPassInitInfo* initInfo)
 	const RHIBufferCreateDesc desc = RHIBufferCreateDesc::CreateNull("").AddUsage(EBufferUsageFlags::UniformBuffer | EBufferUsageFlags::AnyDynamic).SetSize(sizeof(ST_TestPerframeStorageBufferObject)).DetermineInitialState();
 	ST_RHIBufferInitializer bufferInit = m_pRHI->RHICreateBufferInitializer(desc);
 	m_globalConstantsBuffer = bufferInit.buffer;
-	D3D12Util::UpdateConstantBuffer(((D3D12Buffer*)m_globalConstantsBuffer)->m_resource, &m_perframeStorageBufferObj, sizeof(ST_TestPerframeStorageBufferObject));
 
 	// RHI实现
 	m_cubePositionBuffer = InitBufferFromFile(L"CubePosition", "Engine/Resource/PositionOnly.data");
@@ -36,10 +35,18 @@ void LumenRenderPass::Initialize(const ST_RenderPassInitInfo* initInfo)
 
 	// PreZ
 	InitPreZPass(m_pRHI, m_globalConstantsBuffer, m_cubePositionBuffer, m_cubeAttributeBuffer, m_cubeIndexBuffer, m_sceneDepthZ);
+
+	pD3D12RHI->SubmitRendering(nullptr);
+	pD3D12RHI->WaitForFences();
+	pD3D12RHI->ResetCommandPool();
+
 }
 
 void LumenRenderPass::Draw()
 {
+	D3D12Util::UpdateConstantBuffer(((D3D12Buffer*)m_globalConstantsBuffer)->m_resource, &m_perframeStorageBufferObj, sizeof(ST_TestPerframeStorageBufferObject));
+
+	ExecutePreZPass(m_pRHI);
 }
 
 void LumenRenderPass::PreparePassData(std::shared_ptr<RenderResourceBase> renderResource)
@@ -58,11 +65,15 @@ void LumenRenderPass::PreparePassData(std::shared_ptr<RenderResourceBase> render
 
 RHIBuffer* LumenRenderPass::InitBufferFromFile(LPCTSTR inResourceName, LPCSTR inFilePath)
 {
+	D3D12RHI* pD3D12RHI = static_cast<D3D12RHI*>(m_pRHI.get());
+
 	size_t fileSize = 0;
 	unsigned char* fileContent = LoadFileContent(inFilePath, fileSize);
 	const RHIBufferCreateDesc desc = RHIBufferCreateDesc::CreateNull("").AddUsage(EBufferUsageFlags::UnorderedAccess).SetSize(fileSize).DetermineInitialState();
 
 	ST_RHIBufferInitializer bufferInit = m_pRHI->RHICreateBufferInitializer(desc);
+	pD3D12RHI->UploadDataToGPUBuffer(bufferInit.buffer, fileContent, (int)fileSize);
+	delete[] fileContent;
 	return bufferInit.buffer;
 }
 

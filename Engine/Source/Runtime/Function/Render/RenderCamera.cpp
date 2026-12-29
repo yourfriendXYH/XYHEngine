@@ -17,11 +17,11 @@ void RenderCamera::SetMainViewMatrix(const Matrix4x4& viewMatrix, ERenderCameraT
 
 	m_viewMatrices[MAIN_VIEW_MATRIX_INDEX] = viewMatrix;	// 设置主视口矩阵
 
-	// 计算相机位置
+	// 计算相机位置（左手视图矩阵：第0/1/2行分别为右/上/前方向）
 	Vector3 s = Vector3(viewMatrix[0][0], viewMatrix[0][1], viewMatrix[0][2]);
 	Vector3 u = Vector3(viewMatrix[1][0], viewMatrix[1][1], viewMatrix[1][2]);
-	Vector3 f = Vector3(-viewMatrix[2][0], -viewMatrix[2][1], -viewMatrix[2][2]);
-	m_position = s * (-viewMatrix[0][3]) + u * (-viewMatrix[1][3]) + f * viewMatrix[2][3];
+	Vector3 f = Vector3(viewMatrix[2][0], viewMatrix[2][1], viewMatrix[2][2]);
+	m_position = s * (-viewMatrix[0][3]) + u * (-viewMatrix[1][3]) + f * (-viewMatrix[2][3]);
 }
 
 void RenderCamera::Move(Vector3 delta)
@@ -56,16 +56,16 @@ void RenderCamera::Rotate(Vector2 delta)
 void RenderCamera::Zoom(float offset)
 {
 	// 放大缩小视野
-	m_fovX = Math::clamp(m_fovX - offset, MIN_FOV, MAX_FOV);
+	SetFovX(Math::clamp(m_fovX - offset, MIN_FOV, MAX_FOV));
 }
 
-void RenderCamera::LookAt(const Vector3& position, const Vector3& target, const Vector3& up)
+void RenderCamera::LookAt(const Vector3& position, const Vector3& inForward, const Vector3& up)
 {
 	m_position = position;	// 设置相机位置
 
 	// 模型旋转
 	// 将向量映射到相机空间（x, y, z）
-	Vector3 forward = (target - position).normalisedCopy();	// 计算前方向, 相机前方向
+	Vector3 forward = inForward.normalisedCopy();	// 计算前方向, 相机前方向
 	m_rotation = forward.getRotationTo(s_Y);	// 计算相机旋转
 
 	Vector3 right = forward.crossProduct(up.normalisedCopy()).normalisedCopy();	// 计算右方向
@@ -95,6 +95,10 @@ void RenderCamera::SetAspectRatio(float aspectRatio)
 void RenderCamera::SetFovX(float fovX)
 {
 	m_fovX = fovX;
+	if (m_aspectRatio > 0.0f)
+	{
+		SetAspectRatio(m_aspectRatio);	// 同步重新计算 fovY
+	}
 }
 
 Matrix4x4 RenderCamera::GetViewMatrix()
@@ -106,7 +110,7 @@ Matrix4x4 RenderCamera::GetViewMatrix()
 	{
 	case XYH::ERenderCameraType::Editor:
 	{
-		viewMatrix = Math::makeLookAtMatrix(Position(), Position() + Forward(), Up());	// 获取编辑器视图矩阵
+		viewMatrix = Math::makeLookAtMatrixRS(Position(), Position() + Forward(), Up());	// 获取编辑器视图矩阵（左手坐标系）
 	}
 	break;
 	case XYH::ERenderCameraType::Motor:
@@ -131,16 +135,15 @@ Matrix4x4 RenderCamera::GetViewMatrixWithoutTranslate()
 
 Matrix4x4 RenderCamera::GetPersProjMatrix() const
 {
-	// 计算透视投影矩阵
-	Matrix4x4 fixMat(1, 0, 0, 0, 0, -1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1);
-	Matrix4x4 projMat = fixMat * Math::makePerspectiveMatrixRS(Radian(Degree(m_fovY)), m_aspectRatio, m_zNear, m_zFar);
+	// 计算透视投影矩阵（左手坐标系，反向 Z：近平面->1，远平面->0）
+	Matrix4x4 projMat = Math::makePerspectiveMatrixRS(Radian(Degree(m_fovY)), m_aspectRatio, m_zNear, m_zFar);
 
 	return projMat;
 }
 
 Matrix4x4 RenderCamera::GetLookAtMatrix() const
 {
-	return Math::makeLookAtMatrix(Position(), Position() + Forward(), Up());
+	return Math::makeLookAtMatrixRS(Position(), Position() + Forward(), Up());
 }
 
 void RenderCamera::OnKey(int key, int scancode, int action, int mods)

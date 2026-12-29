@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <Common.h>
 #include "Runtime/Core/Math/MathHeaders.h"
 #include <mutex>
@@ -6,78 +6,78 @@
 
 NAMESPACE_XYH_BEGIN
 
-//Ïà»úÀàĞÍ
+//ç›¸æœºç±»å‹
 enum class ERenderCameraType : int
 {
-	Editor,	// ±à¼­Æ÷Ïà»ú
-	Motor,	// ÔË¶¯Ïà»ú
+	Editor,	// ç¼–è¾‘å™¨ç›¸æœº
+	Motor,	// è¿åŠ¨ç›¸æœº
 };
 
 class RenderCamera
 {
 public:
-	void SetCurrentCameraType(ERenderCameraType type);	// ÉèÖÃµ±Ç°Ïà»úÀàĞÍ
+	void SetCurrentCameraType(ERenderCameraType type);	// è®¾ç½®å½“å‰ç›¸æœºç±»å‹
 
-	void SetMainViewMatrix(const Matrix4x4& viewMatrix, ERenderCameraType type = ERenderCameraType::Editor);	// ÉèÖÃÖ÷ÊÓÍ¼¾ØÕó
+	void SetMainViewMatrix(const Matrix4x4& viewMatrix, ERenderCameraType type = ERenderCameraType::Editor);	// è®¾ç½®ä¸»è§†å›¾çŸ©é˜µ
 
-	// Ïà»úµÄÔöÁ¿±ä»»
-	void Move(Vector3 delta);	// ÒÆ¶¯
-	void Rotate(Vector2 delta);	// Ğı×ª
-	void Zoom(float offset);	// Ëõ·Å
+	// ç›¸æœºçš„å¢é‡å˜æ¢
+	void Move(Vector3 delta);	// ç§»åŠ¨
+	void Rotate(Vector2 delta);	// æ—‹è½¬
+	void Zoom(float offset);	// ç¼©æ”¾
 
-	void LookAt(const Vector3& position, const Vector3& target, const Vector3& up);	// ¹Û²ìÄ¿±ê
+	void LookAt(const Vector3& position, const Vector3& inForward, const Vector3& up);	// è§‚å¯Ÿç›®æ ‡
 
-	void SetAspectRatio(float aspectRatio);	// ÉèÖÃ¿í¸ß±È
+	void SetAspectRatio(float aspectRatio);	// è®¾ç½®å®½é«˜æ¯”
 
-	void SetFovX(float fovX);	// ÉèÖÃË®Æ½ÊÓ³¡½Ç
+	void SetFovX(float fovX);	// è®¾ç½®æ°´å¹³è§†åœºè§’
 
-	Vector3 Position() const { return m_position; }	// »ñÈ¡Î»ÖÃ
+	Vector3 Position() const { return m_position; }	// è·å–ä½ç½®
 
-	Quaternion Rotation() const { return m_rotation; }	// »ñÈ¡Ğı×ª
+	Quaternion Rotation() const { return m_rotation; }	// è·å–æ—‹è½¬
 
-	Vector3 Forward() const { return m_inverseRotation * s_Y; }	// »ñÈ¡Ç°ÏòÏòÁ¿
-	Vector3 Up() const { return m_inverseRotation * s_Z; }	// »ñÈ¡ÉÏÏòÏòÁ¿
-	Vector3 Right() const { return m_inverseRotation * s_X; }	// »ñÈ¡ÓÒÏòÏòÁ¿
+	Vector3 Forward() const { return m_inverseRotation * s_Y; }	// è·å–å‰å‘å‘é‡
+	Vector3 Up() const { return m_inverseRotation * s_Z; }	// è·å–ä¸Šå‘å‘é‡
+	Vector3 Right() const { return m_inverseRotation * s_X; }	// è·å–å³å‘å‘é‡
 
-	Vector2 GetFOV() const { return Vector2(m_fovX, m_fovY); }	// »ñÈ¡ÊÓ³¡½Ç
+	Vector2 GetFOV() const { return Vector2(m_fovX, m_fovY); }	// è·å–è§†åœºè§’
 
-	Matrix4x4 GetViewMatrix();	// »ñÈ¡ÊÓÍ¼¾ØÕó
+	Matrix4x4 GetViewMatrix();	// è·å–è§†å›¾çŸ©é˜µ
 
-	Matrix4x4 GetViewMatrixWithoutTranslate();	// »ñÈ¡ÊÓÍ¼¾ØÕó
+	Matrix4x4 GetViewMatrixWithoutTranslate();	// è·å–è§†å›¾çŸ©é˜µ
 
-	Matrix4x4 GetPersProjMatrix() const;	// »ñÈ¡Í¸ÊÓÍ¶Ó°¾ØÕó
+	Matrix4x4 GetPersProjMatrix() const;	// è·å–é€è§†æŠ•å½±çŸ©é˜µ
 
-	Matrix4x4 GetLookAtMatrix() const;	// »ñÈ¡¹Û²ì¾ØÕó
+	Matrix4x4 GetLookAtMatrix() const;	// è·å–è§‚å¯ŸçŸ©é˜µ
 
-	// float GetFovYDeprecated() const { return m_fovY; }	// »ñÈ¡´¹Ö±ÊÓ³¡½Ç£¨ÒÑ·ÏÆú£©
+	// float GetFovYDeprecated() const { return m_fovY; }	// è·å–å‚ç›´è§†åœºè§’ï¼ˆå·²åºŸå¼ƒï¼‰
 
 public:
 	ERenderCameraType m_currentCameraType{ ERenderCameraType::Editor };
-	static const Vector3 s_X, s_Y, s_Z;	// ÊÀ½ç×ø±êÏµÖá
+	static const Vector3 s_X, s_Y, s_Z;	// ä¸–ç•Œåæ ‡ç³»è½´
 	Vector3 m_position{ Vector3::ZERO };
 	Quaternion m_rotation{ Quaternion::IDENTITY };
-	Quaternion m_inverseRotation{ Quaternion::IDENTITY };	// ÄæÏòĞı×ª
-	float m_zNear{ 1000.0f };	// ½ü²Ã¼ôÃæ
-	float m_zFar{ 0.1f };	// Ô¶²Ã¼ôÃæ
-	Vector3 m_upAxis{ s_Z };	// ÉÏ·½Ïò
+	Quaternion m_inverseRotation{ Quaternion::IDENTITY };	// é€†å‘æ—‹è½¬
+	float m_zNear{ 0.1f };	// è¿‘è£å‰ªé¢
+	float m_zFar{ 1000.0f };	// è¿œè£å‰ªé¢
+	Vector3 m_upAxis{ s_Z };	// ä¸Šæ–¹å‘
 
-	static constexpr float MIN_FOV = 10.0f;	// ×îĞ¡ÊÓ³¡½Ç
-	static constexpr float MAX_FOV = 89.0f;	// ×î´óÊÓ³¡½Ç
-	static constexpr int MAIN_VIEW_MATRIX_INDEX = 0;	// Ö÷ÊÓÍ¼¾ØÕóË÷Òı
+	static constexpr float MIN_FOV = 10.0f;	// æœ€å°è§†åœºè§’
+	static constexpr float MAX_FOV = 89.0f;	// æœ€å¤§è§†åœºè§’
+	static constexpr int MAIN_VIEW_MATRIX_INDEX = 0;	// ä¸»è§†å›¾çŸ©é˜µç´¢å¼•
 
-	std::vector<Matrix4x4> m_viewMatrices = { Matrix4x4::IDENTITY };	// ÊÓÍ¼¾ØÕó
+	std::vector<Matrix4x4> m_viewMatrices = { Matrix4x4::IDENTITY };	// è§†å›¾çŸ©é˜µ
 
 	// test key
 	void OnKey(int key, int scancode, int action, int mods);
 
 protected:
-	float m_aspectRatio = 0.0f;	// ¿í¸ß±È
+	float m_aspectRatio = 0.0f;	// å®½é«˜æ¯”
 
-	// Ö¸Ïà»úÄÜ¿´µ½µÄÊÓÒ°·¶Î§
-	float m_fovX = Degree(90.f).valueDegrees();	// Ë®Æ½ÊÓ³¡½Ç
-	float m_fovY = 0.0f;	// ´¹Ö±ÊÓ³¡½Ç
+	// æŒ‡ç›¸æœºèƒ½çœ‹åˆ°çš„è§†é‡èŒƒå›´
+	float m_fovX = Degree(90.f).valueDegrees();	// æ°´å¹³è§†åœºè§’
+	float m_fovY = 0.0f;	// å‚ç›´è§†åœºè§’
 
-	std::mutex m_viewMatrixMutex;	// ÊÓÍ¼¾ØÕó»¥³âËø
+	std::mutex m_viewMatrixMutex;	// è§†å›¾çŸ©é˜µäº’æ–¥é”
 };
 
 inline const Vector3 RenderCamera::s_X = { 1.0f, 0.0f, 0.0f };

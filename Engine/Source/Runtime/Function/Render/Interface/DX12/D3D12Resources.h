@@ -438,6 +438,8 @@ public:
 
 	ID3D12Resource* m_resource = nullptr;
 
+	D3D12_RESOURCE_STATES m_state;
+
 	uint32_t m_bufferAlignment = 0;
 };
 

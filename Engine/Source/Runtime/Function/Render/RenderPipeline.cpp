@@ -185,7 +185,7 @@ void RenderPipeline::DeferredRender(std::shared_ptr<RHI> pRHI, std::shared_ptr<R
 	VulkanRHI* pVulkanRHI = static_cast<VulkanRHI*>(pRHI.get());
 #endif // USE_VULKAN
 #ifdef USE_D3D12
-	//D3D12RHI* pD3D12RHI = static_cast<D3D12RHI*>(pRHI.get());
+	D3D12RHI* pD3D12RHI = static_cast<D3D12RHI*>(pRHI.get());
 #endif // USE_DX12
 #ifdef USE_OPENGL
 	OpenGLRHI* pOpenGLRHI = static_cast<OpenGLRHI*>(pRHI.get());
@@ -205,10 +205,6 @@ void RenderPipeline::DeferredRender(std::shared_ptr<RHI> pRHI, std::shared_ptr<R
 	pVulkanRHI->WaitForFences();
 	pVulkanRHI->ResetCommandPool();
 #endif // USE_VULKAN
-#ifdef USE_D3D12
-	//pD3D12RHI->WaitForFences();
-	//pD3D12RHI->ResetCommandPool();
-#endif // USE_DX12
 
 
 #ifdef USE_VULKAN
@@ -249,12 +245,18 @@ void RenderPipeline::DeferredRender(std::shared_ptr<RHI> pRHI, std::shared_ptr<R
 	//TestPass* pTestPass = static_cast<TestPass*>(m_pTestPass.get());
 	//pTestPass->Draw();
 
-	gSRTest->RenderOneFrame(pVulkanResource);
+	//gSRTest->RenderOneFrame(pVulkanResource);
 
 	LumenRenderPass* lumenPass = static_cast<LumenRenderPass*>(m_lumenRenderPass.get());
+	lumenPass->PreparePassData(pRenderResource);
 	lumenPass->Draw();
 
-	//pRHI->SubmitRendering(std::bind(&RenderPipeline::PassUpdateAfterRecreateSwapchain, this));
+	pRHI->SubmitRendering(std::bind(&RenderPipeline::PassUpdateAfterRecreateSwapchain, this));
+
+#ifdef USE_D3D12
+	pD3D12RHI->WaitForFences();
+	pD3D12RHI->ResetCommandPool();
+#endif // USE_DX12
 
 #ifdef USE_VULKAN
 	pParticlePassPtr->CopyNormalAndDepthImage();	// 复制法线和深度图像

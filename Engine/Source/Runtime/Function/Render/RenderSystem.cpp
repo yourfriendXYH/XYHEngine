@@ -68,9 +68,14 @@ void RenderSystem::Initialize(ST_RenderSystemInitInfo initInfo)
 	// 渲染相机
 	// 初始化相机参数
 	m_pRenderCamera = std::make_shared<RenderCamera>();	// 创建渲染相机
-	m_pRenderCamera->LookAt(Vector3(0.0f, 0.0f, -2.0f), Vector3(0.f, 0.0f, 2.f), Vector3(0.0f, 1.0f, 0.0f));	// 设置相机初始位置和方向
-	m_pRenderCamera->m_zFar = 1000.0f;	// 设置远裁剪面
-	m_pRenderCamera->m_zNear = 0.1f;		// 设置近裁剪面
+	//m_pRenderCamera->LookAt(Vector3(0.0f, 0.0f, -2.0f), Vector3(0.f, 0.0f, 2.f), Vector3(0.0f, 1.0f, 0.0f));	// 设置相机初始位置和方向
+	m_pRenderCamera->LookAt(
+		Vector3(1059.769897f, -833.207886f, 336.560120f), 
+		Vector3(-0.766594410f, 0.638702452f, -0.0662739053f), 
+		Vector3(-0.0509171449f, 0.0424225703f, 0.997801483f));
+
+	m_pRenderCamera->m_zFar = 10000.0f;	// 设置远裁剪面（反向 Z：远平面映射到深度 0）
+	m_pRenderCamera->m_zNear = 0.1f;		// 设置近裁剪面（反向 Z：近平面映射到深度 1，仍需 near < far）
 	m_pRenderCamera->SetAspectRatio(1280.0f / 720.0f);	// 设置宽高比
 	initInfo.m_pWindowSystem->RegisterOnKeyFunc(std::bind(
 		&RenderCamera::OnKey,

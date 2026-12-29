@@ -268,6 +268,7 @@ D3D12Buffer* D3D12RHI::CreateRHIBuffer(
 		nullptr
 	);
 	BufferOut->m_resource = resource;
+	BufferOut->m_state = InitialState;
 	return BufferOut;
 }
 
@@ -720,7 +721,48 @@ D3D12Texture* D3D12RHI::Init2DRTImage(
 	texture->m_resourceDimension = D3D12_RESOURCE_DIMENSION_TEXTURE2D;
 	texture->SetSRV2DDesc(inSRVFormat);
 	texture->SetRW2DDesc(inRTVFormat);
+	texture->m_underlyingResource = resource;
 	return texture;
+}
+
+void D3D12RHI::UploadDataToGPUBuffer(RHIBuffer* inTargetGPUBuffer, const unsigned char* inData, size_t inDataSize)
+{
+	D3D12Buffer* d3d12Buffer = static_cast<D3D12Buffer*>(inTargetGPUBuffer);
+	D3D12_RESOURCE_DESC d3d12ResourceDesc = d3d12Buffer->m_resource->GetDesc();
+	d3d12ResourceDesc.Flags = D3D12_RESOURCE_FLAG_NONE;
+	UINT64 memorySizeUsed = 0;
+	UINT64 rowSizeInBytes = 0;
+	UINT rowUsed = 0;
+	D3D12_PLACED_SUBRESOURCE_FOOTPRINT subresourceFootprint;
+	m_pDevice->GetCopyableFootprints(&d3d12ResourceDesc, 0, 1, 0, &subresourceFootprint, &rowUsed, &rowSizeInBytes, &memorySizeUsed);
+	// 3 x 4 x 4 = 48bytes,32bytes,24bytes + 24bytes
+	ID3D12Resource* tempBufferObject = nullptr;
+	D3D12_HEAP_PROPERTIES d3dHeapProperties = {};
+	d3dHeapProperties.Type = D3D12_HEAP_TYPE_UPLOAD;
+	m_pDevice->CreateCommittedResource(
+		&d3dHeapProperties,
+		D3D12_HEAP_FLAG_NONE,
+		&d3d12ResourceDesc,
+		D3D12_RESOURCE_STATE_GENERIC_READ,
+		nullptr,
+		IID_PPV_ARGS(&tempBufferObject)
+	);
+	BYTE* pData;
+	tempBufferObject->Map(0, nullptr, reinterpret_cast<void**>(&pData));
+	BYTE* pDstTempBuffer = reinterpret_cast<BYTE*>(pData + subresourceFootprint.Offset);
+	const BYTE* pSrcData = reinterpret_cast<const BYTE*>(inData);
+	size_t dataToCopy = rowSizeInBytes > inDataSize ? inDataSize : rowSizeInBytes;
+	for (UINT i = 0; i < rowUsed; i++) {
+		memcpy(pDstTempBuffer + subresourceFootprint.Footprint.RowPitch * i, pSrcData + rowSizeInBytes * i, dataToCopy);
+	}
+	tempBufferObject->Unmap(0, nullptr);
+	D3D12_RESOURCE_BARRIER barrier = D3D12Util::InitResourceBarrier(d3d12Buffer->m_resource, d3d12Buffer->m_state, D3D12_RESOURCE_STATE_COPY_DEST);
+	m_pGraphicsCommandList->ResourceBarrier(1, &barrier);
+	m_pGraphicsCommandList->CopyBufferRegion(d3d12Buffer->m_resource, 0, tempBufferObject, 0, subresourceFootprint.Footprint.Width);
+	barrier = D3D12Util::InitResourceBarrier(d3d12Buffer->m_resource, D3D12_RESOURCE_STATE_COPY_DEST, d3d12Buffer->m_state);
+	m_pGraphicsCommandList->ResourceBarrier(1, &barrier);
+
+	//tempBufferObject->Release();
 }
 
 void D3D12RHI::CreateShaderFromFile(LPCTSTR shaderFilePath, const char* mainFunctionName, const char* target, D3D12_SHADER_BYTECODE* pShader)

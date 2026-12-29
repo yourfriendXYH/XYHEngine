@@ -260,21 +260,21 @@ void RenderPass::AddConstantBuffer(int inBinding, RHIBuffer* inBuffer, D3D12_SHA
 
 void RenderPass::SetDSRT(RHITexture* inDSRT, D3D12_DSV_FLAGS inFlags)
 {
-	D3D12RHI* d3d12RHI = dynamic_cast<D3D12RHI*>(m_rhi.lock().get());
-	if (d3d12RHI)
-	{
-		D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
-		descriptorHeapDesc.NumDescriptors = 1;
-		descriptorHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
-		d3d12RHI->GetDevice()->CreateDescriptorHeap(&descriptorHeapDesc, IID_PPV_ARGS(&m_DSVDescriptorHeap));
+	m_DSRT = inDSRT;
 
-		D3D12_DEPTH_STENCIL_VIEW_DESC DSViewDesc{};
-		DSViewDesc.Format = ((D3D12Texture*)inDSRT)->m_DSVFormat;
-		DSViewDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
-		DSViewDesc.Flags = inFlags;
-		D3D12_CPU_DESCRIPTOR_HANDLE descriptorHeapHandle = m_DSVDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
-		d3d12RHI->GetDevice()->CreateDepthStencilView(((D3D12Texture*)inDSRT)->m_underlyingResource, &DSViewDesc, descriptorHeapHandle);
-	}
+	D3D12RHI* d3d12RHI = dynamic_cast<D3D12RHI*>(m_rhi.lock().get());
+
+	D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
+	descriptorHeapDesc.NumDescriptors = 1;
+	descriptorHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_DSV;
+	d3d12RHI->GetDevice()->CreateDescriptorHeap(&descriptorHeapDesc, IID_PPV_ARGS(&m_DSVDescriptorHeap));
+
+	D3D12_DEPTH_STENCIL_VIEW_DESC DSViewDesc{};
+	DSViewDesc.Format = ((D3D12Texture*)inDSRT)->m_DSVFormat;
+	DSViewDesc.ViewDimension = D3D12_DSV_DIMENSION_TEXTURE2D;
+	DSViewDesc.Flags = inFlags;
+	D3D12_CPU_DESCRIPTOR_HANDLE descriptorHeapHandle = m_DSVDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
+	d3d12RHI->GetDevice()->CreateDepthStencilView(((D3D12Texture*)inDSRT)->m_underlyingResource, &DSViewDesc, descriptorHeapHandle);
 }
 
 void RenderPass::InitRootSignature()

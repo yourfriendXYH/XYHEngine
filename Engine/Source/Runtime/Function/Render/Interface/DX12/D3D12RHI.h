@@ -321,6 +321,8 @@ public:
 		D3D12_CLEAR_VALUE inClearValue,
 		int inMipLevelCount = 1);
 
+	void UploadDataToGPUBuffer(RHIBuffer* inTargetGPUBuffer, const unsigned char* inData, size_t inDataSize);
+
 	// 抄UE5.8的代码
 	static D3D12RHI* GetD3DRHI() { return s_singleD3DRHI; }
 

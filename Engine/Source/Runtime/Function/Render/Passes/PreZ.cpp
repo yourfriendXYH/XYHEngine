@@ -15,7 +15,7 @@ void InitPreZPass(std::shared_ptr<RHI> inRHI, RHIBuffer* inGlobalConstantsBuffer
     sVBO = {};
     sVBO.BufferLocation = ((D3D12Buffer*)inPositionBuffer)->m_resource->GetGPUVirtualAddress();
     sVBO.StrideInBytes = sizeof(float) * 3;
-    sVBO.SizeInBytes = sizeof(float) * 3;
+    sVBO.SizeInBytes = sizeof(float) * 3 * 54;
 
     sIBO = {};
     sIBO.BufferLocation = ((D3D12Buffer*)inIndexBuffer)->m_resource->GetGPUVirtualAddress();
@@ -23,7 +23,7 @@ void InitPreZPass(std::shared_ptr<RHI> inRHI, RHIBuffer* inGlobalConstantsBuffer
     sIBO.SizeInBytes = ((D3D12Buffer*)inIndexBuffer)->m_resource->GetDesc().Width;
 
 	RenderPass* renderPass = new RenderPass(inRHI, ERenderPassType::ERPT_GRAPHICS, "PreZ");
-	renderPass->AddConstantBuffer(0, inGlobalConstantsBuffer, D3D12_SHADER_VISIBILITY_PIXEL, true);
+	renderPass->AddConstantBuffer(0, inGlobalConstantsBuffer, D3D12_SHADER_VISIBILITY_VERTEX, true);
 	renderPass->SetDSRT(inDSRT);
 	renderPass->InitRootSignature();
 	sPreZPass = renderPass;
@@ -116,11 +116,11 @@ void ExecutePreZPass(std::shared_ptr<RHI> inRHI)
     d3d12RHI->GetGraphicsCommandList()->IASetIndexBuffer(&sIBO);
 
     //6 x 4 x 2 x 3 => 48 x 3 = 144
-    d3d12RHI->GetGraphicsCommandList()->DrawIndexedInstanced(144, 2, 0, 0, 0);
+    d3d12RHI->GetGraphicsCommandList()->DrawIndexedInstanced(144, 1, 0, 0, 0);
 
     barriers.push_back(D3D12Util::InitResourceBarrier(((D3D12Texture*)sPreZPass->m_DSRT)->m_underlyingResource, D3D12_RESOURCE_STATE_DEPTH_WRITE, D3D12_RESOURCE_STATE_GENERIC_READ));
     d3d12RHI->GetGraphicsCommandList()->ResourceBarrier(barriers.size(), barriers.data());
-    d3d12RHI->SubmitRendering(nullptr);
+    //d3d12RHI->SubmitRendering(nullptr);
 }
 
 

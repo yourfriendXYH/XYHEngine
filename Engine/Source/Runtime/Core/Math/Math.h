@@ -257,6 +257,7 @@ public:
     static Matrix4x4 makeViewMatrix(const Vector3& position, const Quaternion& orientation, const Matrix4x4* reflect_matrix = nullptr);
 
     static Matrix4x4 makeLookAtMatrix(const Vector3& eye_position, const Vector3& target_position, const Vector3& up_dir);
+    static Matrix4x4 makeLookAtMatrixRS(const Vector3& eye_position, const Vector3& target_position, const Vector3& up_dir);   // left-handed view matrix
 
     static Matrix4x4 makePerspectiveMatrix(Radian fovy, float aspect, float znear, float zfar);     // 右手坐标系空间
 

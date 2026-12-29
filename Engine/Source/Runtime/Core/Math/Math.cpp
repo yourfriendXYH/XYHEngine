@@ -139,6 +139,31 @@ Matrix4x4 Math::makeLookAtMatrix(const Vector3& eye_position, const Vector3& tar
     return view_mat;
 }
 
+Matrix4x4 Math::makeLookAtMatrixRS(const Vector3& eye_position, const Vector3& target_position, const Vector3& up_dir)
+{
+    const Vector3 up = up_dir.normalisedCopy();
+
+    Vector3 f = (target_position - eye_position).normalisedCopy();
+    Vector3 s = up.crossProduct(f).normalisedCopy();
+    Vector3 u = f.crossProduct(s);
+
+    Matrix4x4 view_mat = Matrix4x4::IDENTITY;
+
+    view_mat[0][0] = s.x;
+    view_mat[0][1] = s.y;
+    view_mat[0][2] = s.z;
+    view_mat[0][3] = -s.dotProduct(eye_position);
+    view_mat[1][0] = u.x;
+    view_mat[1][1] = u.y;
+    view_mat[1][2] = u.z;
+    view_mat[1][3] = -u.dotProduct(eye_position);
+    view_mat[2][0] = f.x;
+    view_mat[2][1] = f.y;
+    view_mat[2][2] = f.z;
+    view_mat[2][3] = -f.dotProduct(eye_position);
+    return view_mat;
+}
+
 Matrix4x4 Math::makePerspectiveMatrix(Radian fovy, float aspect, float znear, float zfar)
 {
     float tan_half_fovy = Math::tan(fovy / 2.f);
@@ -169,9 +194,9 @@ Matrix4x4 Math::makePerspectiveMatrixRS(Radian fovy, float aspect, float znear, 
     //ret[1][1] = 1.f / tan_half_fovy;
     ret[0][0] = 2.0f * znear / nearPlaneWidth;
     ret[1][1] = 2.0f * znear / nearPlaneHeight;
-    ret[2][2] = zfar / (zfar - znear);
+    ret[2][2] = znear / (znear - zfar);
     ret[3][2] = 1.f;
-    ret[2][3] = (zfar * znear) / (znear - zfar);
+    ret[2][3] = (zfar * znear) / (zfar - znear);
 
     return ret;
 }
