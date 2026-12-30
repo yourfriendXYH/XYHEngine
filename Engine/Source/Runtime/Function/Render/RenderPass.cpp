@@ -277,6 +277,40 @@ void RenderPass::SetDSRT(RHITexture* inDSRT, D3D12_DSV_FLAGS inFlags)
 	d3d12RHI->GetDevice()->CreateDepthStencilView(((D3D12Texture*)inDSRT)->m_underlyingResource, &DSViewDesc, descriptorHeapHandle);
 }
 
+void RenderPass::SetColorRTCount(int inCount)
+{
+	D3D12RHI* d3d12RHI = dynamic_cast<D3D12RHI*>(m_rhi.lock().get());
+	D3D12_DESCRIPTOR_HEAP_DESC d3dDescriptorHeapDescRTV = {};
+	d3dDescriptorHeapDescRTV.NumDescriptors = inCount;
+	d3dDescriptorHeapDescRTV.Type = D3D12_DESCRIPTOR_HEAP_TYPE_RTV;
+	d3d12RHI->GetDevice()->CreateDescriptorHeap(&d3dDescriptorHeapDescRTV, IID_PPV_ARGS(&m_RTVDescriptorHeap));
+	m_RTs.resize(inCount);
+	m_RTBlendDescs.resize(inCount);
+	m_RTHandles.resize(inCount);
+}
+
+void RenderPass::SetColorRT(int inIndex, RHITexture* inColorRT, D3D12_RENDER_TARGET_BLEND_DESC inRTBlendDesc)
+{
+	D3D12RHI* d3d12RHI = dynamic_cast<D3D12RHI*>(m_rhi.lock().get());
+
+	D3D12_RENDER_TARGET_VIEW_DESC rtvDesc = {};
+	rtvDesc.ViewDimension = D3D12_RTV_DIMENSION_TEXTURE2D;
+	rtvDesc.Format = ((D3D12Texture*)inColorRT)->m_RTVFormat;
+
+	D3D12_CPU_DESCRIPTOR_HANDLE descriptorHeapHandle = m_RTVDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
+	descriptorHeapHandle.ptr += d3d12RHI->GetDevice()->GetDescriptorHandleIncrementSize(D3D12_DESCRIPTOR_HEAP_TYPE_RTV) * inIndex;
+	d3d12RHI->GetDevice()->CreateRenderTargetView(((D3D12Texture*)inColorRT)->m_underlyingResource, &rtvDesc, descriptorHeapHandle);
+
+	m_RTs[inIndex] = inColorRT;
+	m_RTBlendDescs[inIndex] = inRTBlendDesc;
+	m_RTHandles[inIndex] = descriptorHeapHandle;
+	if (inIndex == 0)
+	{
+		m_RT0 = inColorRT;
+		m_RT0BlendDesc = inRTBlendDesc;
+	}
+}
+
 void RenderPass::InitRootSignature()
 {
 	D3D12RHI* d3d12RHI = dynamic_cast<D3D12RHI*>(m_rhi.lock().get());

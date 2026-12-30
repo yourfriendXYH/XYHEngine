@@ -57,6 +57,7 @@
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\Vulkan\VulkanRHI.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\Vulkan\VulkanUtil.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Interface\Vulkan\VulkanVMA.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\BasePass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\ColorGradingPass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\CombineUIPass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\DirectionalLightPass.cpp" />
@@ -159,6 +160,7 @@
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\Vulkan\VulkanRHIResource.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Interface\Vulkan\VulkanUtil.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Light.h" />
+    <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\BasePass.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\ColorGradingPass.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\CombineUIPass.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\DirectionalLightPass.h" />

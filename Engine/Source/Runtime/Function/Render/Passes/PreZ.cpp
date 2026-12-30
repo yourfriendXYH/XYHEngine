@@ -116,7 +116,7 @@ void ExecutePreZPass(std::shared_ptr<RHI> inRHI)
     d3d12RHI->GetGraphicsCommandList()->IASetIndexBuffer(&sIBO);
 
     //6 x 4 x 2 x 3 => 48 x 3 = 144
-    d3d12RHI->GetGraphicsCommandList()->DrawIndexedInstanced(144, 1, 0, 0, 0);
+    d3d12RHI->GetGraphicsCommandList()->DrawIndexedInstanced(144, 2, 0, 0, 0);
 
     barriers.push_back(D3D12Util::InitResourceBarrier(((D3D12Texture*)sPreZPass->m_DSRT)->m_underlyingResource, D3D12_RESOURCE_STATE_DEPTH_WRITE, D3D12_RESOURCE_STATE_GENERIC_READ));
     d3d12RHI->GetGraphicsCommandList()->ResourceBarrier(barriers.size(), barriers.data());

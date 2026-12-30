@@ -74,7 +74,7 @@ void RenderSystem::Initialize(ST_RenderSystemInitInfo initInfo)
 		Vector3(-0.766594410f, 0.638702452f, -0.0662739053f), 
 		Vector3(-0.0509171449f, 0.0424225703f, 0.997801483f));
 
-	m_pRenderCamera->m_zFar = 10000.0f;	// 设置远裁剪面（反向 Z：远平面映射到深度 0）
+	m_pRenderCamera->m_zFar = 100000.0f;	// 设置远裁剪面（反向 Z：远平面映射到深度 0）
 	m_pRenderCamera->m_zNear = 0.1f;		// 设置近裁剪面（反向 Z：近平面映射到深度 1，仍需 near < far）
 	m_pRenderCamera->SetAspectRatio(1280.0f / 720.0f);	// 设置宽高比
 	initInfo.m_pWindowSystem->RegisterOnKeyFunc(std::bind(

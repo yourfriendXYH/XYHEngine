@@ -150,6 +150,15 @@ public:
 
 	void SetDSRT(RHITexture* inDSRT, D3D12_DSV_FLAGS inFlags = D3D12_DSV_FLAG_NONE);
 
+	void SetColorRTCount(int inCount);
+
+	void SetColorRT(int inIndex, RHITexture* inColorRT, D3D12_RENDER_TARGET_BLEND_DESC inRTBlendDesc = {
+		FALSE,FALSE,
+		D3D12_BLEND_ONE,D3D12_BLEND_ZERO,D3D12_BLEND_OP_ADD,
+		D3D12_BLEND_ONE,D3D12_BLEND_ZERO,D3D12_BLEND_OP_ADD,
+		D3D12_LOGIC_OP_NOOP,
+		D3D12_COLOR_WRITE_ENABLE_RED | D3D12_COLOR_WRITE_ENABLE_GREEN | D3D12_COLOR_WRITE_ENABLE_BLUE});
+
 	void InitRootSignature();
 
 	void PreExecute();
@@ -225,6 +234,9 @@ public:
 
 	std::vector<RHITexture*> m_RTs;
 	std::vector<D3D12_RENDER_TARGET_BLEND_DESC> m_RTBlendDescs;
+	std::vector<D3D12_CPU_DESCRIPTOR_HANDLE> m_RTHandles;
+
+	RHITexture* m_RT0 = nullptr;
 	D3D12_RENDER_TARGET_BLEND_DESC m_RT0BlendDesc;
 
 	D3D12_VIEWPORT m_viewport;

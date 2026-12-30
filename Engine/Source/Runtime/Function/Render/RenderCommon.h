@@ -132,6 +132,7 @@ struct ST_TestPerframeStorageBufferObject
 	unsigned int m_misc0[4] = { 0, 0, 0, 0 };
 	Vector4 m_cameraPositionWS;
 	Vector4 m_viewDirectionWS;
+	Matrix4x4 modelMatrices[2];
 };
 
 struct ST_TestPerDrawcallStorageBufferObject

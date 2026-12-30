@@ -37,6 +37,11 @@ private:
 	RHIBuffer* m_globalConstantsBuffer = nullptr;
 
 	D3D12Texture* m_sceneDepthZ = nullptr;
+	D3D12Texture* m_sceneColor = nullptr;
+
+	D3D12Texture* m_GBufferA = nullptr;
+	D3D12Texture* m_GBufferB = nullptr;
+	D3D12Texture* m_GBufferC = nullptr;
 };
 
 NAMESPACE_XYH_END

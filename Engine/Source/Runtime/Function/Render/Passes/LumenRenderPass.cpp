@@ -3,6 +3,7 @@
 #include <Runtime/Function/Render/Interface/DX12/D3D12RHI.h>
 #include <Runtime/Function/Render/Interface/DX12/D3D12Resources.h>
 #include "PreZ.h"
+#include "BasePass.h"
 
 NAMESPACE_XYH_BEGIN
 
@@ -33,8 +34,60 @@ void LumenRenderPass::Initialize(const ST_RenderPassInitInfo* initInfo)
 		{ DXGI_FORMAT_D32_FLOAT_S8X24_UINT, {0.0f, 0} }
 	);
 
+	m_sceneColor = pD3D12RHI->Init2DRTImage(
+		bufferWidth,
+		bufferHeight,
+		0,
+		DXGI_FORMAT_R16G16B16A16_FLOAT,
+		DXGI_FORMAT_R16G16B16A16_FLOAT,
+		DXGI_FORMAT_R16G16B16A16_FLOAT,
+		D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET,
+		{ DXGI_FORMAT_R16G16B16A16_FLOAT, {0.0f, 0.0f, 0.0f, 0.0f} }
+	);
+
+	m_GBufferA = pD3D12RHI->Init2DRTImage(
+		bufferWidth,
+		bufferHeight,
+		0,
+		DXGI_FORMAT_R10G10B10A2_UNORM,
+		DXGI_FORMAT_R10G10B10A2_UNORM,
+		DXGI_FORMAT_R10G10B10A2_UNORM,
+		D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET,
+		{ DXGI_FORMAT_R10G10B10A2_UNORM, {0.0f, 0.0f, 0.0f, 0.0f} }
+	);
+
+	m_GBufferB = pD3D12RHI->Init2DRTImage(
+		bufferWidth,
+		bufferHeight,
+		0,
+		DXGI_FORMAT_R8G8B8A8_TYPELESS,
+		DXGI_FORMAT_R8G8B8A8_UNORM,
+		DXGI_FORMAT_R8G8B8A8_UNORM,
+		D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET,
+		{ DXGI_FORMAT_R8G8B8A8_UNORM, {0.0f, 0.0f, 0.0f, 0.0f} }
+	);
+
+	m_GBufferC = pD3D12RHI->Init2DRTImage(
+		bufferWidth,
+		bufferHeight,
+		0,
+		DXGI_FORMAT_R8G8B8A8_TYPELESS,
+		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
+		DXGI_FORMAT_R8G8B8A8_UNORM_SRGB,
+		D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET,
+		{ DXGI_FORMAT_R8G8B8A8_UNORM_SRGB, {0.0f, 0.0f, 0.0f, 0.0f} }
+	);
+
 	// PreZ
 	InitPreZPass(m_pRHI, m_globalConstantsBuffer, m_cubePositionBuffer, m_cubeAttributeBuffer, m_cubeIndexBuffer, m_sceneDepthZ);
+
+	// GBuffer
+	InitBasePass(
+		m_pRHI,
+		m_globalConstantsBuffer, m_cubePositionBuffer, m_cubeAttributeBuffer, m_cubeIndexBuffer,
+		m_sceneColor, m_sceneDepthZ,
+		m_GBufferA, m_GBufferB, m_GBufferC
+	);
 
 	pD3D12RHI->SubmitRendering(nullptr);
 	pD3D12RHI->WaitForFences();
@@ -44,9 +97,15 @@ void LumenRenderPass::Initialize(const ST_RenderPassInitInfo* initInfo)
 
 void LumenRenderPass::Draw()
 {
+	m_perframeStorageBufferObj.modelMatrices[0] = Matrix4x4::IDENTITY.buildScaleMatrix(10.0f, 10.0f, 0.1f).transpose();
+	m_perframeStorageBufferObj.modelMatrices[1] = Matrix4x4::IDENTITY.buildScaleMatrix(10.0f, 10.0f, 0.1f);
+	m_perframeStorageBufferObj.modelMatrices[1].setTrans(Vector3(0.0f, 0.0f, 500.0f));	// z方向平移500
+	m_perframeStorageBufferObj.modelMatrices[1] = m_perframeStorageBufferObj.modelMatrices[1].transpose();
 	D3D12Util::UpdateConstantBuffer(((D3D12Buffer*)m_globalConstantsBuffer)->m_resource, &m_perframeStorageBufferObj, sizeof(ST_TestPerframeStorageBufferObject));
 
 	ExecutePreZPass(m_pRHI);
+
+	ExecuteBasePass(m_pRHI);
 }
 
 void LumenRenderPass::PreparePassData(std::shared_ptr<RenderResourceBase> renderResource)
