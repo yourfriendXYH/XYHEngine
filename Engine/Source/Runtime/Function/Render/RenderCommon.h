@@ -133,6 +133,7 @@ struct ST_TestPerframeStorageBufferObject
 	Vector4 m_cameraPositionWS;
 	Vector4 m_viewDirectionWS;
 	Matrix4x4 modelMatrices[2];
+	Matrix4x4 ITModelMatrix[2];
 };
 
 struct ST_TestPerDrawcallStorageBufferObject

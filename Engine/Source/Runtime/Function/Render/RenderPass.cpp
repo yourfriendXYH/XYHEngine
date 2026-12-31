@@ -258,6 +258,55 @@ void RenderPass::AddConstantBuffer(int inBinding, RHIBuffer* inBuffer, D3D12_SHA
 	}
 }
 
+void RenderPass::SetSRV2DResource(int inSlotIndex, int inBindingPoint, RHITexture* inResource, DXGI_FORMAT inFormat, D3D12_SHADER_VISIBILITY inShaderVisibility, int inMipLevels, int inMostDetailMip, bool inIsUpdate)
+{
+	D3D12_DESCRIPTOR_RANGE descriptorRange;
+	descriptorRange.RangeType = D3D12_DESCRIPTOR_RANGE_TYPE_SRV;
+	descriptorRange.RegisterSpace = 0;
+	descriptorRange.BaseShaderRegister = inBindingPoint;	//t
+	descriptorRange.NumDescriptors = 1;
+	descriptorRange.OffsetInDescriptorsFromTableStart = D3D12_DESCRIPTOR_RANGE_OFFSET_APPEND;
+
+	D3D12_SHADER_RESOURCE_VIEW_DESC srvDesc = {};
+	srvDesc.Format = inFormat;
+	srvDesc.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING;
+	srvDesc.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+	srvDesc.Texture2D.MostDetailedMip = inMostDetailMip;
+	srvDesc.Texture2D.MipLevels = inMipLevels;
+
+	if (inShaderVisibility == D3D12_SHADER_VISIBILITY_VERTEX)
+	{
+		m_descriptorTableConfigVS.push_back(descriptorRange);
+		m_SRVsVS.push_back({ inSlotIndex, inBindingPoint, srvDesc, inResource });
+	}
+	else if (inShaderVisibility == D3D12_SHADER_VISIBILITY_PIXEL)
+	{
+		m_descriptorTableConfigPS.push_back(descriptorRange);
+		m_SRVsPS.push_back({ inSlotIndex, inBindingPoint,srvDesc,inResource });
+	}
+	else if (inShaderVisibility == D3D12_SHADER_VISIBILITY_ALL)
+	{
+		if (inIsUpdate)
+		{
+			m_descriptorTableConfigAll[inSlotIndex] = descriptorRange;
+			for (BindingSRV& srv : m_SRVsAll)
+			{
+				if (inSlotIndex == srv.m_slotIndex)
+				{
+					srv.m_SRVDesc = srvDesc;
+					srv.m_resource = inResource;
+					break;
+				}
+			}
+		}
+		else
+		{
+			m_descriptorTableConfigAll.push_back(descriptorRange);
+			m_SRVsAll.push_back({ inSlotIndex, inBindingPoint,srvDesc,inResource });
+		}
+	}
+}
+
 void RenderPass::SetDSRT(RHITexture* inDSRT, D3D12_DSV_FLAGS inFlags)
 {
 	m_DSRT = inDSRT;
@@ -375,13 +424,13 @@ void RenderPass::PreExecute()
 		{
 			BindingSRV& srv = m_SRVsVS[i];
 			D3D12_CPU_DESCRIPTOR_HANDLE descriptorHeapHandle = d3d12RHI->GetCPUDescriptorHandle(m_descriptorBlockIndex, srv.m_slotIndex);
-			d3d12RHI->GetDevice()->CreateShaderResourceView(srv.m_resource->m_resource, &srv.m_SRVDesc, descriptorHeapHandle);
+			d3d12RHI->GetDevice()->CreateShaderResourceView(((D3D12Texture*)srv.m_resource)->m_underlyingResource, &srv.m_SRVDesc, descriptorHeapHandle);
 		}
 		for (size_t i = 0; i < m_UAVsVS.size(); i++)
 		{
 			BindingUAV& uav = m_UAVsVS[i];
 			D3D12_CPU_DESCRIPTOR_HANDLE descriptorHeapHandle = d3d12RHI->GetCPUDescriptorHandle(m_descriptorBlockIndex, uav.m_slotIndex);
-			d3d12RHI->GetDevice()->CreateUnorderedAccessView(uav.m_resource->m_resource, nullptr, &uav.m_UAVDesc, descriptorHeapHandle);
+			d3d12RHI->GetDevice()->CreateUnorderedAccessView(((D3D12Texture*)uav.m_resource)->m_underlyingResource, nullptr, &uav.m_UAVDesc, descriptorHeapHandle);
 		}
 	}
 	// PS
@@ -390,13 +439,13 @@ void RenderPass::PreExecute()
 		{
 			BindingSRV& srv = m_SRVsPS[i];
 			D3D12_CPU_DESCRIPTOR_HANDLE descriptorHeapHandle = d3d12RHI->GetCPUDescriptorHandle(m_descriptorBlockIndex, srv.m_slotIndex);
-			d3d12RHI->GetDevice()->CreateShaderResourceView(srv.m_resource->m_resource, &srv.m_SRVDesc, descriptorHeapHandle);
+			d3d12RHI->GetDevice()->CreateShaderResourceView(((D3D12Texture*)srv.m_resource)->m_underlyingResource, &srv.m_SRVDesc, descriptorHeapHandle);
 		}
 		for (size_t i = 0; i < m_UAVsPS.size(); i++)
 		{
 			BindingUAV& uav = m_UAVsPS[i];
 			D3D12_CPU_DESCRIPTOR_HANDLE descriptorHeapHandle = d3d12RHI->GetCPUDescriptorHandle(m_descriptorBlockIndex, uav.m_slotIndex);
-			d3d12RHI->GetDevice()->CreateUnorderedAccessView(uav.m_resource->m_resource, nullptr, &uav.m_UAVDesc, descriptorHeapHandle);
+			d3d12RHI->GetDevice()->CreateUnorderedAccessView(((D3D12Texture*)uav.m_resource)->m_underlyingResource, nullptr, &uav.m_UAVDesc, descriptorHeapHandle);
 		}
 	}
 	// All
@@ -405,13 +454,13 @@ void RenderPass::PreExecute()
 		{
 			BindingSRV& srv = m_SRVsAll[i];
 			D3D12_CPU_DESCRIPTOR_HANDLE descriptorHeapHandle = d3d12RHI->GetCPUDescriptorHandle(m_descriptorBlockIndex, srv.m_slotIndex);
-			d3d12RHI->GetDevice()->CreateShaderResourceView(srv.m_resource->m_resource, &srv.m_SRVDesc, descriptorHeapHandle);
+			d3d12RHI->GetDevice()->CreateShaderResourceView(((D3D12Texture*)srv.m_resource)->m_underlyingResource, &srv.m_SRVDesc, descriptorHeapHandle);
 		}
 		for (size_t i = 0; i < m_UAVsAll.size(); i++)
 		{
 			BindingUAV& uav = m_UAVsAll[i];
 			D3D12_CPU_DESCRIPTOR_HANDLE descriptorHeapHandle = d3d12RHI->GetCPUDescriptorHandle(m_descriptorBlockIndex, uav.m_slotIndex);
-			d3d12RHI->GetDevice()->CreateUnorderedAccessView(uav.m_resource->m_resource, nullptr, &uav.m_UAVDesc, descriptorHeapHandle);
+			d3d12RHI->GetDevice()->CreateUnorderedAccessView(((D3D12Texture*)uav.m_resource)->m_underlyingResource, nullptr, &uav.m_UAVDesc, descriptorHeapHandle);
 		}
 	}
 

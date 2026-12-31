@@ -161,8 +161,10 @@ void ExecuteBasePass(std::shared_ptr<RHI> inRHI)
 
     D3D12_CPU_DESCRIPTOR_HANDLE cpuDescriptorHandleDSRT = sBasePass->m_DSVDescriptorHeap->GetCPUDescriptorHandleForHeapStart();
     d3d12RHI->GetGraphicsCommandList()->OMSetRenderTargets(sBasePass->m_RTHandles.size(), sBasePass->m_RTHandles.data(), FALSE, &cpuDescriptorHandleDSRT);
-    float clearColor[] = { 0.0f, 0.0f, 0.0f, 0.0f };
-    d3d12RHI->GetGraphicsCommandList()->ClearRenderTargetView(sBasePass->m_RTHandles[0], clearColor, 0, nullptr); //清理RenderTarget
+    float clearColor[] = { 0.0f, 0.0f, 0.0f, 1.0f };
+    //清理RenderTarget
+    d3d12RHI->GetGraphicsCommandList()->ClearRenderTargetView(sBasePass->m_RTHandles[0], clearColor, 0, nullptr); //有物体的像素Alpha值为0
+    clearColor[3] = 0.0f;
     d3d12RHI->GetGraphicsCommandList()->ClearRenderTargetView(sBasePass->m_RTHandles[1], clearColor, 0, nullptr);
     d3d12RHI->GetGraphicsCommandList()->ClearRenderTargetView(sBasePass->m_RTHandles[2], clearColor, 0, nullptr);
     d3d12RHI->GetGraphicsCommandList()->ClearRenderTargetView(sBasePass->m_RTHandles[3], clearColor, 0, nullptr);

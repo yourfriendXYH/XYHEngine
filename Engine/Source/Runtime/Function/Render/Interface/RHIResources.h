@@ -1,4 +1,4 @@
-#pragma once
+ï»¿#pragma once
 #include <string>
 #include <Common.h>
 #include "RHIDefinitions.h"
@@ -292,7 +292,7 @@ struct ST_RHITextureDesc
 	{
 	}
 
-	// ´«µİ¸øRHIÎÆÀíµÄÎÆÀí±êÖ¾¡£
+	// ä¼ é€’ç»™RHIçº¹ç†çš„çº¹ç†æ ‡å¿—ã€‚
 	ETextureCreateFlags m_flags = ETextureCreateFlags::None;
 
 	ETextureDimension m_dimension = ETextureDimension::Texture2D;

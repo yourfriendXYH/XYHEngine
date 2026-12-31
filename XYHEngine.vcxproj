@@ -60,6 +60,7 @@
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\BasePass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\ColorGradingPass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\CombineUIPass.cpp" />
+    <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\DirectionalLighting.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\DirectionalLightPass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\FXAAPass.cpp" />
     <ClCompile Include="Engine\Source\Runtime\Function\Render\Passes\LumenRenderPass.cpp" />
@@ -163,6 +164,7 @@
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\BasePass.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\ColorGradingPass.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\CombineUIPass.h" />
+    <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\DirectionalLighting.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\DirectionalLightPass.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\FXAAPass.h" />
     <ClInclude Include="Engine\Source\Runtime\Function\Render\Passes\LumenRenderPass.h" />

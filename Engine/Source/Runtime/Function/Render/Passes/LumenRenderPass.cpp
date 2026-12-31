@@ -4,6 +4,7 @@
 #include <Runtime/Function/Render/Interface/DX12/D3D12Resources.h>
 #include "PreZ.h"
 #include "BasePass.h"
+#include "DirectionalLighting.h"
 
 NAMESPACE_XYH_BEGIN
 
@@ -17,6 +18,12 @@ void LumenRenderPass::Initialize(const ST_RenderPassInitInfo* initInfo)
 	const RHIBufferCreateDesc desc = RHIBufferCreateDesc::CreateNull("").AddUsage(EBufferUsageFlags::UniformBuffer | EBufferUsageFlags::AnyDynamic).SetSize(sizeof(ST_TestPerframeStorageBufferObject)).DetermineInitialState();
 	ST_RHIBufferInitializer bufferInit = m_pRHI->RHICreateBufferInitializer(desc);
 	m_globalConstantsBuffer = bufferInit.buffer;
+
+	D3D12_DESCRIPTOR_HEAP_DESC descriptorHeapDesc{};
+	descriptorHeapDesc.NumDescriptors = 10000;
+	descriptorHeapDesc.Type = D3D12_DESCRIPTOR_HEAP_TYPE_CBV_SRV_UAV;
+	descriptorHeapDesc.Flags = D3D12_DESCRIPTOR_HEAP_FLAG_SHADER_VISIBLE;
+	pD3D12RHI->GetDevice()->CreateDescriptorHeap(&descriptorHeapDesc, IID_PPV_ARGS(&pD3D12RHI->m_globalResourceHeap));
 
 	// RHI实现
 	m_cubePositionBuffer = InitBufferFromFile(L"CubePosition", "Engine/Resource/PositionOnly.data");
@@ -42,7 +49,7 @@ void LumenRenderPass::Initialize(const ST_RenderPassInitInfo* initInfo)
 		DXGI_FORMAT_R16G16B16A16_FLOAT,
 		DXGI_FORMAT_R16G16B16A16_FLOAT,
 		D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET,
-		{ DXGI_FORMAT_R16G16B16A16_FLOAT, {0.0f, 0.0f, 0.0f, 0.0f} }
+		{ DXGI_FORMAT_R16G16B16A16_FLOAT, {0.0f, 0.0f, 0.0f, 1.0f} }
 	);
 
 	m_GBufferA = pD3D12RHI->Init2DRTImage(
@@ -89,6 +96,13 @@ void LumenRenderPass::Initialize(const ST_RenderPassInitInfo* initInfo)
 		m_GBufferA, m_GBufferB, m_GBufferC
 	);
 
+	InitDirectionalLightingPass(
+		m_pRHI,
+		m_globalConstantsBuffer,
+		m_sceneColor, m_sceneDepthZ,
+		m_GBufferA, m_GBufferB, m_GBufferC
+	);
+
 	pD3D12RHI->SubmitRendering(nullptr);
 	pD3D12RHI->WaitForFences();
 	pD3D12RHI->ResetCommandPool();
@@ -97,15 +111,25 @@ void LumenRenderPass::Initialize(const ST_RenderPassInitInfo* initInfo)
 
 void LumenRenderPass::Draw()
 {
+	D3D12RHI* pD3D12RHI = static_cast<D3D12RHI*>(m_pRHI.get());
+	// 模型矩阵
 	m_perframeStorageBufferObj.modelMatrices[0] = Matrix4x4::IDENTITY.buildScaleMatrix(10.0f, 10.0f, 0.1f).transpose();
 	m_perframeStorageBufferObj.modelMatrices[1] = Matrix4x4::IDENTITY.buildScaleMatrix(10.0f, 10.0f, 0.1f);
 	m_perframeStorageBufferObj.modelMatrices[1].setTrans(Vector3(0.0f, 0.0f, 500.0f));	// z方向平移500
 	m_perframeStorageBufferObj.modelMatrices[1] = m_perframeStorageBufferObj.modelMatrices[1].transpose();
+	// 法线矩阵
+	m_perframeStorageBufferObj.ITModelMatrix[0] = m_perframeStorageBufferObj.modelMatrices[0].inverse().transpose();
+	m_perframeStorageBufferObj.ITModelMatrix[1] = m_perframeStorageBufferObj.modelMatrices[1].inverse().transpose();
+
 	D3D12Util::UpdateConstantBuffer(((D3D12Buffer*)m_globalConstantsBuffer)->m_resource, &m_perframeStorageBufferObj, sizeof(ST_TestPerframeStorageBufferObject));
+
+	pD3D12RHI->GetGraphicsCommandList()->SetDescriptorHeaps(1, &pD3D12RHI->m_globalResourceHeap);
 
 	ExecutePreZPass(m_pRHI);
 
 	ExecuteBasePass(m_pRHI);
+
+	ExecuteDirectionalLightingPass(m_pRHI);
 }
 
 void LumenRenderPass::PreparePassData(std::shared_ptr<RenderResourceBase> renderResource)

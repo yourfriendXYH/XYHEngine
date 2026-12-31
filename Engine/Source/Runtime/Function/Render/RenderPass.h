@@ -67,7 +67,7 @@ struct BindingSRV
 	int m_slotIndex;
 	int m_bindingPoint;
 	D3D12_SHADER_RESOURCE_VIEW_DESC m_SRVDesc;
-	D3D12Buffer* m_resource = nullptr;
+	RHITexture* m_resource = nullptr;
 };
 
 struct BindingUAV
@@ -75,7 +75,7 @@ struct BindingUAV
 	int m_slotIndex;
 	int m_bindingPoint;
 	D3D12_UNORDERED_ACCESS_VIEW_DESC m_UAVDesc;
-	D3D12Buffer* m_resource = nullptr;
+	RHITexture* m_resource = nullptr;
 };
 
 class RenderPass : public RenderPassBase
@@ -147,6 +147,8 @@ public:
 
 	// D3D12
 	void AddConstantBuffer(int inBinding, RHIBuffer* inBuffer, D3D12_SHADER_VISIBILITY inShaderVisibility = D3D12_SHADER_VISIBILITY_ALL, bool inUseRootParameter = false);
+
+	void SetSRV2DResource(int inSlotIndex, int inBindingPoint, RHITexture* inResource, DXGI_FORMAT inFormat, D3D12_SHADER_VISIBILITY inShaderVisibility = D3D12_SHADER_VISIBILITY_ALL, int inMipLevels = 1, int inMostDetailMip = 0, bool inIsUpdate = false);
 
 	void SetDSRT(RHITexture* inDSRT, D3D12_DSV_FLAGS inFlags = D3D12_DSV_FLAG_NONE);
 
